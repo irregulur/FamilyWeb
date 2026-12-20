@@ -13,9 +13,9 @@
 				{#if item.kind === 'video'}<span class="osd top-2 left-2.5">▶ {formatDuration(item.duration)}</span>{/if}
 			</div>
 			{#if item.title}
-				<p class="mt-2 truncate font-serif text-lg leading-tight italic">{item.title}</p>
+				<p class="mt-2 font-serif text-lg leading-snug italic">{item.title}</p>
 			{:else}
-				<p class="mt-2 truncate text-sm text-muted">{formatTakenAt(item.taken_at)}</p>
+				<p class="mt-2 text-sm text-muted">{formatTakenAt(item.taken_at)}</p>
 			{/if}
 		</a>
 	{/each}
