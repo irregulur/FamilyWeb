@@ -238,7 +238,7 @@
 </section>
 </div>
 
-<!-- Print-only letter-sized keepsake gift cards (7" × 4.25", fits 2 per US Letter sheet & slips right into a standard mail envelope) -->
+<!-- Print-only letter-sized keepsake gift cards (5.5" × 3.25", fits 3 per US Letter sheet & slips into any standard mail or greeting card envelope) -->
 <section class="print-only">
 	<div class="print-sheet">
 		{#each cardsToPrint as inv (inv.code)}
@@ -254,16 +254,14 @@
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 						{@html qrs[inv.code] ?? ''}
 					</div>
-					<p class="gift-how">
-						Point your phone’s camera at this code to open our family archive and create your account. Keep this card — scan it anytime to come back.
-					</p>
-					<p class="gift-url">{inv.link}</p>
+					<p class="gift-how">Scan with your phone’s camera to join — keep this card to come back anytime.</p>
+					<p class="gift-url">{inv.link.replace(/^https?:\/\//, '')}</p>
 				</div>
 
 				<div class="gift-right">
 					<p class="gift-note-head">{inv.note ? `Dear ${inv.note},` : 'A note for you,'}</p>
 					<div class="gift-lines" aria-hidden="true">
-						<span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+						<span></span><span></span><span></span><span></span><span></span><span></span><span></span>
 					</div>
 				</div>
 			</article>
@@ -278,7 +276,7 @@
 	@media print {
 		@page {
 			size: letter;
-			margin: 0.45in;
+			margin: 0.35in;
 		}
 		.print-only {
 			display: block;
@@ -287,16 +285,16 @@
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			gap: 0.45in;
+			gap: 0.25in;
 		}
 		.gift-card {
-			width: 7.2in;
-			height: 4.3in;
+			width: 5.5in;
+			height: 3.2in;
 			break-inside: avoid;
 			display: grid;
-			grid-template-columns: 3.1in 1fr;
+			grid-template-columns: 2.25in 1fr;
 			border: 1.5px dashed #b9ad9b;
-			border-radius: 10px;
+			border-radius: 8px;
 			background: #fffdf8;
 			color: #1f1b17;
 			overflow: hidden;
@@ -308,28 +306,28 @@
 			flex-direction: column;
 			align-items: center;
 			text-align: center;
-			padding: 0.24in 0.24in 0.2in;
+			padding: 0.16in 0.16in 0.14in;
 			border-right: 1px solid #e2dacd;
 		}
 		.gift-card-top {
 			width: 100%;
 			display: flex;
 			align-items: center;
-			gap: 7px;
+			gap: 5px;
 			border-bottom: 1px solid #e2dacd;
-			padding-bottom: 7px;
-			margin-bottom: 10px;
+			padding-bottom: 5px;
+			margin-bottom: 6px;
 		}
 		.gift-dot {
-			width: 7px;
-			height: 7px;
+			width: 6px;
+			height: 6px;
 			border-radius: 999px;
 			background: #d23a2a;
 			flex-shrink: 0;
 		}
 		.gift-site {
 			font-family: Georgia, serif;
-			font-size: 13px;
+			font-size: 10.5px;
 			white-space: nowrap;
 			overflow: hidden;
 			text-overflow: ellipsis;
@@ -337,28 +335,28 @@
 		.gift-tape {
 			margin-left: auto;
 			font-family: 'Courier Prime', monospace;
-			font-size: 9px;
+			font-size: 8px;
 			font-weight: 700;
-			letter-spacing: 0.1em;
+			letter-spacing: 0.08em;
 			color: #9a7030;
 			flex-shrink: 0;
 		}
 		.gift-for {
 			font-family: 'Courier Prime', monospace;
-			font-size: 11px;
+			font-size: 9.5px;
 			font-weight: 700;
 			text-transform: uppercase;
 			letter-spacing: 0.08em;
 			color: #7a1f2b;
-			margin-bottom: 8px;
+			margin-bottom: 6px;
 		}
 		.gift-qr {
-			width: 1.7in;
-			height: 1.7in;
+			width: 1.25in;
+			height: 1.25in;
 			background: #fff;
-			padding: 5px;
+			padding: 4px;
 			border: 1px solid #e2dacd;
-			border-radius: 6px;
+			border-radius: 5px;
 		}
 		.gift-qr :global(svg) {
 			width: 100%;
@@ -366,31 +364,31 @@
 			display: block;
 		}
 		.gift-how {
-			margin-top: 9px;
-			font-size: 9.5px;
-			line-height: 1.38;
+			margin-top: 6px;
+			font-size: 8.5px;
+			line-height: 1.3;
 			color: #4f473e;
 		}
 		.gift-url {
 			margin-top: auto;
-			padding-top: 6px;
+			padding-top: 4px;
 			font-family: 'Courier Prime', monospace;
-			font-size: 7.5px;
+			font-size: 6.5px;
 			color: #7a7167;
 			word-break: break-all;
 		}
 		.gift-right {
 			display: flex;
 			flex-direction: column;
-			padding: 0.3in 0.32in 0.28in;
+			padding: 0.2in 0.22in 0.2in;
 			background: #fffdf8;
 		}
 		.gift-note-head {
 			font-family: Georgia, serif;
 			font-style: italic;
-			font-size: 15px;
+			font-size: 13px;
 			color: #2c241d;
-			margin-bottom: 0.14in;
+			margin-bottom: 0.1in;
 		}
 		.gift-lines {
 			flex: 1;
