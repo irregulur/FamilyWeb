@@ -71,16 +71,44 @@
 			<span class="label">A few words underneath</span>
 			<textarea class="field" name="intro" rows="2" placeholder={data.defaults.intro}>{data.settings.intro}</textarea>
 		</label>
-		<label class="block md:col-span-2">
-			<span class="label">A dedication, at the bottom of the front page <span class="font-normal">(optional)</span></span>
-			<textarea class="field font-serif text-lg italic" name="dedication" rows="2" placeholder="For Mom, who kept every tape, and labelled every one."
-				>{data.settings.dedication}</textarea
-			>
-		</label>
-		<label class="block">
-			<span class="label">From</span>
-			<input class="field" name="dedication_from" value={data.settings.dedication_from} placeholder="e.g. Christmas 2025, with love" />
-		</label>
+		<div class="border-t border-line pt-5 md:col-span-2">
+			<p class="eyebrow">Dedication 1 <span class="font-normal text-muted">(optional)</span></p>
+			<div class="mt-4 grid gap-4 md:grid-cols-2">
+				<label class="block">
+					<span class="label">To</span>
+					<input class="field" name="dedication_label" value={data.settings.dedication_label} placeholder="e.g. For Mom & Dad" />
+				</label>
+				<label class="block">
+					<span class="label">From</span>
+					<input class="field" name="dedication_from" value={data.settings.dedication_from} placeholder="e.g. Christmas 2026, with love" />
+				</label>
+				<label class="block md:col-span-2">
+					<span class="label">Note</span>
+					<textarea class="field font-serif text-lg italic" name="dedication" rows="2" placeholder="For Mom and Dad, who kept every tape, and labelled every one."
+						>{data.settings.dedication}</textarea
+					>
+				</label>
+			</div>
+		</div>
+		<div class="border-t border-line pt-5 md:col-span-2">
+			<p class="eyebrow">Dedication 2 <span class="font-normal text-muted">(optional)</span></p>
+			<div class="mt-4 grid gap-4 md:grid-cols-2">
+				<label class="block">
+					<span class="label">To</span>
+					<input class="field" name="dedication_2_label" value={data.settings.dedication_2_label} placeholder="e.g. For my brothers & sisters" />
+				</label>
+				<label class="block">
+					<span class="label">From</span>
+					<input class="field" name="dedication_2_from" value={data.settings.dedication_2_from} placeholder="e.g. Love always" />
+				</label>
+				<label class="block md:col-span-2">
+					<span class="label">Note</span>
+					<textarea class="field font-serif text-lg italic" name="dedication_2" rows="2" placeholder="For all the laughs, fights, and mornings we'll never forget."
+						>{data.settings.dedication_2}</textarea
+					>
+				</label>
+			</div>
+		</div>
 		<div class="flex items-end gap-4 md:col-span-2">
 			<button class="btn">Save</button>
 			{#if form?.frontPageSaved}<p class="success">Saved — <a href="/" class="link">have a look</a>.</p>{/if}

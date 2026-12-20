@@ -6,8 +6,12 @@ export const DEFAULTS = {
 	headline: 'Do you remember',
 	headline_italic: 'when we were small?',
 	intro: 'Every Christmas morning, birthday cake and long summer drive we managed to catch on tape — together again in one place.',
+	dedication_label: '',
 	dedication: '',
-	dedication_from: ''
+	dedication_from: '',
+	dedication_2_label: '',
+	dedication_2: '',
+	dedication_2_from: ''
 };
 export type Settings = typeof DEFAULTS;
 export type SettingKey = keyof Settings;

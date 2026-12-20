@@ -30,6 +30,12 @@
 
 	const f = $derived(data.featured);
 	const fCaption = $derived(f ? f.title || dots(occasionBySlug(f.occasion)?.name ?? '', String(f.taken_at?.slice(0, 4) ?? '')) : '');
+	const dedications = $derived(
+		[
+			{ label: s.dedication_label, text: s.dedication, from: s.dedication_from },
+			{ label: s.dedication_2_label, text: s.dedication_2, from: s.dedication_2_from }
+		].filter((d) => d.text)
+	);
 </script>
 
 <!-- Hero: the big screen, playing something from the archive -->
@@ -187,12 +193,17 @@
 	</a>
 {/if}
 
-<!-- The dedication: the heart of the gift -->
-{#if s.dedication}
-	<section class="mx-auto mt-28 max-w-[680px] text-center">
-		<p class="eyebrow">For the family</p>
-		<blockquote class="mt-4 mb-3.5 font-serif text-[30px] leading-tight italic md:text-[38px]">“{s.dedication}”</blockquote>
-		{#if s.dedication_from}<p class="text-muted">— {s.dedication_from}</p>{/if}
+<!-- The dedications: the heart of the gift -->
+{#if dedications.length}
+	<section class="mx-auto mt-24 max-w-[680px] space-y-12 text-center md:mt-28">
+		{#each dedications as d, i (i)}
+			{#if i > 0}<div class="mx-auto h-px w-16 bg-line" aria-hidden="true"></div>{/if}
+			<div>
+				<p class="eyebrow">{d.label || 'For the family'}</p>
+				<blockquote class="mt-4 mb-3.5 font-serif text-[28px] leading-tight italic md:text-[36px]">“{d.text}”</blockquote>
+				{#if d.from}<p class="text-muted">— {d.from}</p>{/if}
+			</div>
+		{/each}
 	</section>
 {/if}
 
