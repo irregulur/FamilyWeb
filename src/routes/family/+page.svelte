@@ -5,6 +5,28 @@
 	let { data, form }: PageProps = $props();
 	let copiedCode = $state('');
 	let printCode = $state<string | null>(null);
+	let qrs = $state<Record<string, string>>({});
+
+	$effect(() => {
+		const list = data.invites.map((i) => ({ code: i.code, link: i.link }));
+		if (form?.code && form?.link && !list.some((i) => i.code === form.code)) {
+			list.push({ code: form.code, link: form.link });
+		}
+		if (!list.length) return;
+		let cancelled = false;
+		import('qrcode').then(async ({ default: QRCode }) => {
+			const entries = await Promise.all(
+				list.map(async (inv) => [
+					inv.code,
+					await QRCode.toString(inv.link, { type: 'svg', margin: 1, color: { dark: '#1f1b17', light: '#ffffff' } })
+				] as const)
+			);
+			if (!cancelled) qrs = Object.fromEntries(entries);
+		});
+		return () => {
+			cancelled = true;
+		};
+	});
 
 	function copy(code: string, link: string) {
 		navigator.clipboard.writeText(link).then(() => {
@@ -49,7 +71,7 @@
 				<div class="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
 					<div class="h-32 w-32 shrink-0 overflow-hidden rounded-lg border border-line bg-white p-2 shadow-xs [&>svg]:h-full [&>svg]:w-full">
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-						{@html form.qr}
+						{@html qrs[form.code] ?? ''}
 					</div>
 					<div class="min-w-0 flex-1 text-center sm:text-left">
 						<p class="eyebrow">Ready to gift</p>
@@ -100,7 +122,7 @@
 					<div class="flex items-center gap-3.5">
 						<div class="h-20 w-20 shrink-0 overflow-hidden rounded-md border border-line bg-white p-1.5 [&>svg]:h-full [&>svg]:w-full">
 							<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-							{@html inv.qr}
+							{@html qrs[inv.code] ?? ''}
 						</div>
 						<div class="min-w-0 flex-1">
 							<p class="truncate font-serif text-xl leading-tight">{inv.note ? `For ${inv.note}` : 'Open invite'}</p>
@@ -229,7 +251,7 @@
 				<div class="gift-card-body">
 					<div class="gift-qr">
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-						{@html inv.qr}
+						{@html qrs[inv.code] ?? ''}
 					</div>
 					<div class="gift-text">
 						<p class="gift-for">{inv.note ? `For ${inv.note}` : 'Your personal invite'}</p>

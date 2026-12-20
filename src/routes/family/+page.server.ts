@@ -1,14 +1,11 @@
 import { error } from '@sveltejs/kit';
-import QRCode from 'qrcode';
 import { createInvite, openInvites, revokeInvite } from '#lib/server/auth.ts';
 import { db } from '#lib/server/db.ts';
 import { addDemo, addingDemo, removeDemo } from '#lib/server/demo.ts';
 import { DEFAULTS, getSettings, saveSettings, siteName } from '#lib/server/settings.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-const makeQr = (url: string) => QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#1f1b17', light: '#ffffff' } });
-
-export const load: PageServerLoad = async ({ locals, url }) => {
+export const load: PageServerLoad = ({ locals, url }) => {
 	if (!locals.user?.is_admin) error(403, 'Only the archive owner can manage family members.');
 	const members = db
 		.prepare(
@@ -17,12 +14,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		)
 		.all() as { name: string; email: string; is_admin: number; uploads: number }[];
 	const settings = getSettings();
-	const invites = await Promise.all(
-		openInvites().map(async (inv) => {
-			const link = `${url.origin}/invite/${inv.code}`;
-			return { ...inv, link, qr: await makeQr(link) };
-		})
-	);
+	const invites = openInvites().map((inv) => ({ ...inv, link: `${url.origin}/invite/${inv.code}` }));
 	return { members, invites, addingSamples: addingDemo(), settings, siteName: siteName(settings), defaults: DEFAULTS };
 };
 
@@ -32,7 +24,7 @@ export const actions: Actions = {
 		const note = String((await request.formData()).get('note') ?? '').trim();
 		const code = createInvite(note, locals.user.id);
 		const link = `${url.origin}/invite/${code}`;
-		return { code, link, note, qr: await makeQr(link) };
+		return { code, link, note };
 	},
 	revokeInvite: async ({ request, locals }) => {
 		if (!locals.user?.is_admin) error(403);
