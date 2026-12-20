@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import Cassette from '#lib/components/Cassette.svelte';
 	import { count, dots, formatDuration, formatTakenAt, tapeSpan, workText } from '#lib/format.ts';
 	import { occasionBySlug } from '#lib/occasions.ts';
 	import { formatTime, sceneHref, sceneThumb } from '#lib/tapes.ts';
@@ -10,6 +9,7 @@
 	let { data }: PageProps = $props();
 	const tape = $derived(data.tape);
 	const ready = $derived(tape.status === 'ready');
+	const isOwner = $derived(!!data.user?.is_admin);
 
 	// While the server is (re)making the recording, show how far it is, and the new one once it's done.
 	let work = $derived(data.work);
@@ -45,9 +45,6 @@
 		if (page.url.searchParams.has('play')) video?.play().catch(() => {});
 	}
 
-	const years = $derived(
-		tape.first_year ? (tape.first_year === tape.last_year ? `${tape.first_year}` : `${tape.first_year}–${tape.last_year}`) : ''
-	);
 	const scans = $derived(
 		[
 			tape.sleeve_scan && { side: 'sleeve', v: tape.sleeve_scan, alt: 'The box' },
@@ -60,19 +57,18 @@
 
 <div class="pt-8"><a href="/tapes" class="text-sm text-muted hover:text-ink">← The tape shelf</a></div>
 
-<!-- Header: the cassette and what it is -->
-<header class="mt-6 flex flex-col items-center gap-5 text-center sm:flex-row sm:items-center">
-	<div class="w-40 shrink-0 -rotate-1"><Cassette {tape} subtitle={years} /></div>
-	<div class="min-w-0 flex-1 text-center">
-		<p class="eyebrow">Tape</p>
-		<h1 class="mt-2 text-4xl leading-[1.05] md:text-5xl">{tape.name}</h1>
-		{#if tapeSpan(tape)}<p class="mt-2 font-serif text-2xl text-ink/80 italic">{tapeSpan(tape)}</p>{/if}
-		<p class="mono mt-2 text-muted">
-			{dots(ready ? formatDuration(tape.duration) : '', count(data.chapters.length, 'memory', 'memories'))}
-		</p>
-		{#if ready && work}<p class="mt-2 text-sm text-accent">Being worked on: {workText(work)}. You can keep watching meanwhile.</p>{/if}
-	</div>
-	<a href="/tapes/{tape.id}/edit" class="btn-ghost shrink-0">✎ Edit tape & labels</a>
+<!-- Header: centered tape title and dates -->
+<header class="mt-6 flex flex-col items-center text-center">
+	<p class="eyebrow">Tape</p>
+	<h1 class="mt-2 text-4xl leading-[1.05] md:text-5xl">{tape.name}</h1>
+	{#if tapeSpan(tape)}<p class="mt-2 font-serif text-2xl text-ink/80 italic">{tapeSpan(tape)}</p>{/if}
+	<p class="mono mt-2 text-muted">
+		{dots(ready ? formatDuration(tape.duration) : '', count(data.chapters.length, 'memory', 'memories'))}
+	</p>
+	{#if ready && work}<p class="mt-2 text-sm text-accent">Being worked on: {workText(work)}. You can keep watching meanwhile.</p>{/if}
+	{#if isOwner}
+		<a href="/tapes/{tape.id}/edit" class="btn-ghost mt-5 h-10! px-4!">✎ Edit tape & labels</a>
+	{/if}
 </header>
 
 <div class="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
@@ -128,18 +124,13 @@
 							onclick={() => play(c.start)}
 						>
 							{#if canPlay && tape.media_id != null}
-								<span class="relative aspect-[4/3] w-20 shrink-0 overflow-hidden rounded bg-surface-2 sm:w-24">
+								<span class="aspect-[4/3] w-20 shrink-0 overflow-hidden rounded bg-surface-2 sm:w-24">
 									<img
 										src={sceneThumb({ ...c, media_id: tape.media_id, version: tape.version })}
 										alt=""
 										loading="lazy"
 										class="h-full w-full object-cover"
 									/>
-									<span
-										class="absolute right-1 bottom-1 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-bold {playing === c.id ? 'text-osd' : 'text-white'}"
-									>
-										{playing === c.id ? '▶ ' : ''}{formatTime(c.start!)}
-									</span>
 								</span>
 							{:else}
 								<span class="w-12 shrink-0 pt-1 font-mono text-xs text-muted">
@@ -164,7 +155,11 @@
 			</ol>
 		{:else}
 			<p class="px-5 py-6 text-muted">
-				<a href="/tapes/{tape.id}/edit" class="link">Write down what's on this tape</a> — each line becomes a memory.
+				{#if isOwner}
+					<a href="/tapes/{tape.id}/edit" class="link">Write down what's on this tape</a> — each line becomes a memory.
+				{:else}
+					No memories listed on this tape yet.
+				{/if}
 			</p>
 		{/if}
 	</section>
@@ -188,7 +183,7 @@
 			{/each}
 		</div>
 	</section>
-{:else}
+{:else if isOwner}
 	<p class="mt-16 text-sm text-muted">
 		Got the box? <a href="/tapes/{tape.id}/edit" class="link">Add a scan of the labels</a> — handwriting is part of the memory.
 	</p>

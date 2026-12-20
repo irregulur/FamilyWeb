@@ -282,7 +282,9 @@
 		{#key clip.id}<FavouriteButton info={data.favourite} chapter={clip.id} full />{/key}
 		<a href="/tapes/{tape.id}?t={Math.floor(clip.start)}&play" class="btn-ghost w-full">Watch the whole tape from here</a>
 		<a href="{sceneHref(clip)}/download" class="btn-ghost w-full" download>⬇ Save this memory as a video</a>
-		<a href="/tapes/{tape.id}/edit#scene-{clip.id}" class="btn-ghost w-full">✎ Change this memory’s start or end</a>
+		{#if data.user?.is_admin}
+			<a href="/tapes/{tape.id}/edit#scene-{clip.id}" class="btn-ghost w-full">✎ Change this memory’s start or end</a>
+		{/if}
 		<nav class="grid grid-cols-2 gap-3 pt-4">
 			{#each [{ c: data.prev, label: '← Before' }, { c: data.next, label: 'After →' }] as { c, label } (label)}
 				{#if c}

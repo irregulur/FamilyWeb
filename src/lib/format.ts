@@ -19,12 +19,13 @@ export function tapeSpan(t: { first_taken: string | null; last_taken: string | n
 	return `${month(m1) ? `${MONTHS[m1 - 1]} ` : ''}${y1} – ${month(m2) ? `${MONTHS[m2 - 1]} ` : ''}${y2}`;
 }
 
-/** '1987' → '1987', '1987-12' → 'Dec 1987', '1987-12-25' → '25 Dec 1987', null → 'Date unknown' */
+/** '1987' → '1987', '1987-12' → 'December 1987', '1987-12-25' → 'December 25, 1987', null → 'Date unknown' */
 export function formatTakenAt(taken: string | null) {
 	if (!taken) return 'Date unknown';
 	const [y, m, d] = taken.split('-');
 	if (!m) return y;
-	return `${d ? `${Number(d)} ` : ''}${MONTHS[Number(m) - 1]} ${y}`;
+	const month = MONTH_NAMES[Number(m) - 1];
+	return d ? `${month} ${Number(d)}, ${y}` : `${month} ${y}`;
 }
 
 export function formatDuration(seconds: number | null) {

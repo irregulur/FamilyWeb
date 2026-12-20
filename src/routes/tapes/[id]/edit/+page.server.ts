@@ -9,6 +9,7 @@ import { chaptersFor, deleteTape, recordingChoices, removeScan, saveScan, tapeBy
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ params, locals }) => {
+	if (!locals.user?.is_admin) error(403, 'Only the archive owner can edit tapes.');
 	const tape = tapeById(Number(params.id));
 	if (!tape) error(404, 'That tape isn’t on the shelf.');
 	return {
@@ -42,8 +43,8 @@ type Line = { id?: unknown; ends?: unknown; title?: unknown; year?: unknown; mon
 const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
 export const actions: Actions = {
-	/** Anyone in the family can fill in a tape, like photo details. */
-	save: async ({ params, request }) => {
+	save: async ({ params, request, locals }) => {
+		if (!locals.user?.is_admin) error(403, 'Only the archive owner can edit tapes.');
 		const tape = tapeById(Number(params.id));
 		if (!tape) error(404);
 		const form = await request.formData();
@@ -127,7 +128,8 @@ export const actions: Actions = {
 	},
 
 	/** For recordings made before the site looked for scenes by itself. */
-	findScenes: ({ params }) => {
+	findScenes: ({ params, locals }) => {
+		if (!locals.user?.is_admin) error(403, 'Only the archive owner can edit tapes.');
 		const tape = tapeById(Number(params.id));
 		if (!tape?.media_id || !findScenes(tape.media_id)) return fail(400, { sceneMessage: 'The recording is busy right now — try again in a while.' });
 		return { finding: true };
