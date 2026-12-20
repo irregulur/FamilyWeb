@@ -2,7 +2,7 @@
 	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import Cassette from '#lib/components/Cassette.svelte';
-	import { count, dots, formatDuration, formatTakenAt, osdDate, tapeSpan, workText } from '#lib/format.ts';
+	import { count, dots, formatDuration, formatTakenAt, tapeSpan, workText } from '#lib/format.ts';
 	import { occasionBySlug } from '#lib/occasions.ts';
 	import { formatTime, sceneHref } from '#lib/tapes.ts';
 	import type { PageProps } from './$types';
@@ -44,8 +44,6 @@
 		if (t && video) video.currentTime = t;
 		if (page.url.searchParams.has('play')) video?.play().catch(() => {});
 	}
-
-	const playingChapter = $derived(data.chapters.find((c) => c.id === playing));
 
 	const years = $derived(
 		tape.first_year ? (tape.first_year === tape.last_year ? `${tape.first_year}` : `${tape.first_year}–${tape.last_year}`) : ''
@@ -93,9 +91,6 @@
 				preload="metadata"
 				class="aspect-[4/3] w-full bg-black"
 			></video>
-			{#if playingChapter}
-				<span class="osd date top-4 left-5 text-[13px]">{playingChapter.taken_at ? osdDate(playingChapter.taken_at) : ''}</span>
-			{/if}
 		{:else}
 			<div class="scanlines relative flex aspect-[4/3] flex-col items-center justify-center gap-3 p-8 text-center text-white/75">
 				<span class="osd top-5 left-6 text-[13px]">{tape.status === 'processing' ? 'REW ◀◀' : 'STOP ■'}</span>

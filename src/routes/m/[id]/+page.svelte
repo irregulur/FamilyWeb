@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { occasionBySlug } from '#lib/occasions.ts';
-	import { formatTakenAt, stamp } from '#lib/format.ts';
+	import { formatTakenAt } from '#lib/format.ts';
 	import Comments from '#lib/components/Comments.svelte';
 	import EditDetails from '#lib/components/EditDetails.svelte';
 	import FavouriteButton from '#lib/components/FavouriteButton.svelte';
@@ -61,7 +61,6 @@
 		{:else}
 			<div class="relative mx-auto w-fit">
 				<img src="/files/{item.id}/large.webp" alt={item.title ?? ''} class="max-h-[78vh] object-contain" />
-				{#if item.taken_at}<span class="stamp right-4! bottom-3! text-sm!">{stamp(item.taken_at)}</span>{/if}
 			</div>
 		{/if}
 	</div>

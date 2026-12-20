@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { dots, formatDuration, formatTakenAt, osdDate } from '#lib/format.ts';
+	import { dots, formatDuration, formatTakenAt } from '#lib/format.ts';
 	import Comments from '#lib/components/Comments.svelte';
 	import FavouriteButton from '#lib/components/FavouriteButton.svelte';
 	import People from '#lib/components/People.svelte';
@@ -180,7 +180,6 @@
 				class="aspect-[4/3] w-full cursor-pointer bg-black {isFullscreen ? 'h-full! aspect-auto! object-contain' : ''}"
 			></video>
 			{/key}
-			{#if clip.taken_at}<span class="osd date top-4 left-5 text-[13px]">{osdDate(clip.taken_at)}</span>{/if}
 
 			{#if buffering && !paused}
 				<div class="pointer-events-none absolute inset-0 z-[2] grid place-items-center">

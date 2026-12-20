@@ -1,10 +1,8 @@
 <script lang="ts">
 	import Cassette from '#lib/components/Cassette.svelte';
-	import MediaGrid from '#lib/components/MediaGrid.svelte';
-	import SceneGrid from '#lib/components/SceneGrid.svelte';
 	import Slideshow from '#lib/components/Slideshow.svelte';
 	import { OCCASIONS, occasionBySlug } from '#lib/occasions.ts';
-	import { count, dots, formatDuration, stamp, tapeSpan } from '#lib/format.ts';
+	import { count, dots, formatDuration, formatTakenAt, tapeSpan } from '#lib/format.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -52,7 +50,42 @@
 			count(data.christmases, 'Christmas', 'Christmases')
 		)
 	);
-	const hasOnThisDay = $derived(data.onThisDay.items.length > 0 || data.onThisDay.scenes.length > 0);
+	// Combined list for the centered, swipeable "On This Day" carousel
+	const onThisDayList = $derived([
+		...data.onThisDay.scenes.map((sc) => ({
+			key: `s-${sc.id}`,
+			href: sc.href,
+			src: sc.thumb,
+			title: sc.title,
+			meta: dots(sc.tape_name, sc.taken_at ? formatTakenAt(sc.taken_at) : ''),
+			badge: (sc.start != null && sc.end_at != null && `▶ ${formatDuration(sc.end_at - sc.start)}`) || '▶ PLAY',
+			scene: true
+		})),
+		...data.onThisDay.items.map((m) => ({
+			key: `m-${m.id}`,
+			href: `/m/${m.id}`,
+			src: `/files/${m.id}/large.webp`,
+			title: m.title ?? formatTakenAt(m.taken_at),
+			meta: m.taken_at ? formatTakenAt(m.taken_at) : '',
+			badge: m.kind === 'video' ? `▶ ${formatDuration(m.duration)}` : '',
+			scene: false
+		}))
+	]);
+
+	let otdTrack = $state<HTMLElement>();
+	let otdIndex = $state(0);
+
+	function onOtdScroll() {
+		if (!otdTrack || !otdTrack.clientWidth) return;
+		otdIndex = Math.round(otdTrack.scrollLeft / otdTrack.clientWidth);
+	}
+
+	function goOtd(i: number) {
+		if (!otdTrack || !onThisDayList.length) return;
+		const next = (i + onThisDayList.length) % onThisDayList.length;
+		otdIndex = next;
+		otdTrack.scrollTo({ left: next * otdTrack.clientWidth, behavior: 'smooth' });
+	}
 </script>
 
 <!-- Bookplate cover: title, actions, and both dedication notes front-and-center -->
@@ -103,7 +136,6 @@
 			<img src="/files/{f.id}/large.webp" alt={fCaption} />
 			<span class="osd top-2 left-2.5 z-[1]">{f.kind === 'video' ? 'PLAY ▶' : 'STILL'}</span>
 			{#if f.kind === 'video' && f.duration}<span class="osd top-2 right-2.5 z-[1]">{formatDuration(f.duration)}</span>{/if}
-			{#if f.taken_at}<span class="stamp always z-[1]">{stamp(f.taken_at)}</span>{/if}
 		</div>
 		<div class="min-w-0">
 			<p class="eyebrow">A memory from the archive</p>
@@ -116,19 +148,61 @@
 	</a>
 {/if}
 
-<!-- On This Day in past years -->
-{#if hasOnThisDay}
-	<section class="mt-10 rounded-2xl border border-line bg-surface p-5 shadow-soft md:p-7">
-		<div class="mb-5 flex flex-wrap items-end justify-between gap-4">
-			<div>
-				<p class="eyebrow mb-1">On this day</p>
-				<h2 class="text-3xl md:text-[36px]">{data.todayLabel}, in past years</h2>
+<!-- On This Day in past years: centered card, swipeable left/right when more than one -->
+{#if onThisDayList.length}
+	<section class="mt-10 rounded-2xl border border-line bg-surface p-5 text-center shadow-soft md:p-8">
+		<p class="eyebrow">On this day</p>
+		<h2 class="mt-1 text-3xl md:text-[36px]">{data.todayLabel}, in past years</h2>
+
+		<div class="relative mx-auto mt-6 max-w-lg">
+			<div
+				bind:this={otdTrack}
+				onscroll={onOtdScroll}
+				class="flex snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+			>
+				{#each onThisDayList as item (item.key)}
+					<a href={item.href} class="group block w-full shrink-0 snap-center px-0.5">
+						<div class="tile aspect-[4/3] rounded-lg {item.scene ? 'scanlines' : ''}">
+							<img src={item.src} alt={item.title} loading="lazy" />
+							{#if item.badge}<span class="osd top-2.5 left-3 z-[1]">{item.badge}</span>{/if}
+						</div>
+						<p class="mt-3 font-serif text-2xl leading-tight italic group-hover:text-gold">{item.title}</p>
+						{#if item.meta}<p class="mt-1 text-sm text-muted">{item.meta}</p>{/if}
+					</a>
+				{/each}
 			</div>
-			<Slideshow title="On {data.todayLabel}" items={data.onThisDay.items} scenes={data.onThisDay.scenes} />
+
+			{#if onThisDayList.length > 1}
+				<div class="mt-5 flex items-center justify-center gap-3">
+					<button
+						type="button"
+						onclick={() => goOtd(otdIndex - 1)}
+						class="btn-ghost h-10! w-10! px-0!"
+						aria-label="Previous memory"
+					>←</button>
+					<div class="flex items-center gap-1.5">
+						{#each onThisDayList as item, i (item.key)}
+							<button
+								type="button"
+								onclick={() => goOtd(i)}
+								aria-label="Memory {i + 1}"
+								class="h-2 rounded-full transition-all {i === otdIndex ? 'w-5 bg-accent' : 'w-2 bg-line hover:bg-muted'}"
+							></button>
+						{/each}
+					</div>
+					<button
+						type="button"
+						onclick={() => goOtd(otdIndex + 1)}
+						class="btn-ghost h-10! w-10! px-0!"
+						aria-label="Next memory"
+					>→</button>
+				</div>
+				<p class="mono mt-2 text-[11px]! text-muted">Swipe to see all {onThisDayList.length}</p>
+			{/if}
 		</div>
-		<div class="space-y-6">
-			{#if data.onThisDay.scenes.length}<SceneGrid scenes={data.onThisDay.scenes} />{/if}
-			{#if data.onThisDay.items.length}<MediaGrid items={data.onThisDay.items} />{/if}
+
+		<div class="mt-5 flex justify-center">
+			<Slideshow title="On {data.todayLabel}" items={data.onThisDay.items} scenes={data.onThisDay.scenes} />
 		</div>
 	</section>
 {/if}
@@ -153,7 +227,6 @@
 					<div class="tile aspect-[4/3] rounded-none! {c.cover?.scene ? 'scanlines' : ''}">
 						{#if c.cover}
 							<img src={c.cover.src} alt="" loading="lazy" />
-							{#if c.cover.taken_at}<span class="stamp always z-[1]">{stamp(c.cover.taken_at)}</span>{/if}
 						{/if}
 					</div>
 					<div class="p-3.5 md:p-4">

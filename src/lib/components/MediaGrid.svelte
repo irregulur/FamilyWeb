@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatDuration, formatTakenAt, stamp } from '#lib/format.ts';
+	import { formatDuration, formatTakenAt } from '#lib/format.ts';
 	import type { MediaItem } from '#lib/server/media.ts';
 
 	let { items }: { items: MediaItem[] } = $props();
@@ -11,7 +11,6 @@
 			<div class="tile aspect-[4/3]">
 				<img src="/files/{item.id}/thumb.webp" alt={item.title ?? ''} loading="lazy" />
 				{#if item.kind === 'video'}<span class="osd top-2 left-2.5">▶ {formatDuration(item.duration)}</span>{/if}
-				<span class="stamp">{stamp(item.taken_at)}</span>
 			</div>
 			{#if item.title}
 				<p class="mt-2 truncate font-serif text-lg leading-tight italic">{item.title}</p>

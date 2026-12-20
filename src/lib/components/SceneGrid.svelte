@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { dots, formatDuration, formatTakenAt, stamp } from '#lib/format.ts';
+	import { dots, formatDuration, formatTakenAt } from '#lib/format.ts';
 	import type { Scene } from '#lib/server/tapes.ts';
 
 	let { scenes }: { scenes: Scene[] } = $props();
@@ -11,7 +11,6 @@
 			<div class="tile scanlines aspect-[4/3]">
 				<img src={s.thumb} alt="" loading="lazy" />
 				<span class="osd top-2 left-2.5 z-[1]">▶ {(s.start != null && s.end_at != null && formatDuration(s.end_at - s.start)) || 'PLAY'}</span>
-				<span class="stamp always z-[1]">{stamp(s.taken_at)}</span>
 			</div>
 			<p class="mt-2 truncate font-serif text-lg leading-tight italic">{s.title}</p>
 			<p class="truncate text-xs text-muted">{dots(s.tape_name, s.taken_at && s.taken_at.length > 4 ? formatTakenAt(s.taken_at) : '')}</p>

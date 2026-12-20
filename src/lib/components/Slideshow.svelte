@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { formatTakenAt, stamp } from '#lib/format.ts';
+	import { formatTakenAt } from '#lib/format.ts';
 	import type { MediaItem } from '#lib/server/media.ts';
 	import type { Scene } from '#lib/server/tapes.ts';
 
@@ -233,11 +233,6 @@
 				></video>
 			{/if}
 		{/key}
-
-		<!-- Camcorder date stamp -->
-		{#if current.taken_at}
-			<span class="stamp always right-6! bottom-20! z-[2] text-base!">{stamp(current.taken_at)}</span>
-		{/if}
 
 		<!-- Top bar -->
 		<div
