@@ -89,6 +89,7 @@
 				src="/files/{tape.media_id}/video.mp4?v={tape.version ?? 0}"
 				poster="/files/{tape.media_id}/large.webp?v={tape.version ?? 0}"
 				controls
+				playsinline
 				preload="metadata"
 				class="aspect-[4/3] w-full bg-black"
 			></video>

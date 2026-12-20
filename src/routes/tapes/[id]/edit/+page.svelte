@@ -318,6 +318,7 @@
 					{ontimeupdate}
 					src="/files/{video.id}/video.mp4?v={video.processed_at ?? 0}"
 					controls
+					playsinline
 					preload="metadata"
 					class="aspect-[4/3] w-full rounded bg-black shadow-lg lg:sticky lg:top-24 lg:order-last"
 				></video>

@@ -3,7 +3,7 @@
 	import { dots, formatDuration, formatTakenAt, osdDate } from '#lib/format.ts';
 	import People from '#lib/components/People.svelte';
 	import { occasionBySlug } from '#lib/occasions.ts';
-	import { formatTime, sceneHref, sceneThumb } from '#lib/tapes.ts';
+	import { sceneHref, sceneThumb } from '#lib/tapes.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -76,6 +76,7 @@
 				src="/files/{tape.media_id}/video.mp4?v={tape.version ?? 0}#t={clip.start}"
 				poster={sceneThumb({ ...clip, media_id: tape.media_id, version: tape.version })}
 				controls
+				playsinline
 				preload="metadata"
 				class="aspect-[4/3] w-full bg-black"
 			></video>
@@ -91,21 +92,6 @@
 			{/if}
 		</figure>
 
-		<!-- Where you are in this scene (the player's own bar is the whole tape) -->
-		<label class="mt-3 flex items-center gap-3 font-mono text-xs text-muted">
-			<span class="w-12 text-right">{formatTime(Math.max(0, Math.min(now, clip.end) - clip.start))}</span>
-			<input
-				type="range"
-				class="flex-1 accent-current"
-				min={clip.start}
-				max={clip.end}
-				step="0.5"
-				value={Math.min(Math.max(now, clip.start), clip.end)}
-				oninput={(e) => video && (video.currentTime = Number(e.currentTarget.value))}
-				aria-label="Where in this scene"
-			/>
-			<span class="w-12">{formatTime(clip.end - clip.start)}</span>
-		</label>
 		{#if now > clip.end + 1}
 			<p class="mt-2 text-sm text-muted">You’re watching on past this scene, into the rest of the tape.</p>
 		{/if}

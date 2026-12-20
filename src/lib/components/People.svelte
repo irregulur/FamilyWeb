@@ -71,11 +71,11 @@
 		<span class="label mb-0! mr-1">{title}</span>
 		{#each people as p (p.id)}
 			<span class="inline-flex items-center rounded-full border border-line bg-surface text-sm">
-				{#if saves}<a href="/people/{p.id}" class="py-1 pl-3 hover:underline">{p.name}</a>{:else}<span class="py-1 pl-3">{p.name}</span>{/if}
-				<button type="button" class="px-2 py-1 text-muted hover:text-red-700" onclick={() => remove(p)} aria-label="Untag {p.name}">×</button>
+				{#if saves}<a href="/people/{p.id}" class="py-1.5 pl-3.5 hover:underline">{p.name}</a>{:else}<span class="py-1.5 pl-3.5">{p.name}</span>{/if}
+				<button type="button" class="px-2.5 py-1.5 text-muted hover:text-red-700" onclick={() => remove(p)} aria-label="Untag {p.name}">×</button>
 			</span>
 		{/each}
-		<button type="button" class="rounded-full border border-dashed border-line px-3 py-1 text-sm text-muted hover:border-ink hover:text-ink" onclick={show}>
+		<button type="button" class="rounded-full border border-dashed border-line px-3.5 py-1.5 text-sm text-muted hover:border-ink hover:text-ink" onclick={show}>
 			{open ? 'Done' : people.length ? '+ Someone else' : '+ Tag someone'}
 		</button>
 	</div>
@@ -96,10 +96,10 @@
 			/>
 			<div class="mt-3 flex max-h-48 flex-wrap gap-2 overflow-y-auto">
 				{#each others as p (p.id)}
-					<button type="button" class="rounded-full bg-surface-2 px-3 py-1 text-sm hover:bg-ink hover:text-bg" onclick={() => add(p)}>{p.name}</button>
+					<button type="button" class="rounded-full bg-surface-2 px-3.5 py-1.5 text-sm hover:bg-ink hover:text-bg" onclick={() => add(p)}>{p.name}</button>
 				{/each}
 				{#if q && !exact}
-					<button type="button" class="rounded-full border border-ink px-3 py-1 text-sm" onclick={addNew}>+ Add “{query.trim()}”</button>
+					<button type="button" class="rounded-full border border-ink px-3.5 py-1.5 text-sm" onclick={addNew}>+ Add “{query.trim()}”</button>
 				{:else if everyone && !everyone.length}
 					<span class="text-sm text-muted">Nobody yet — write the first name above.</span>
 				{/if}

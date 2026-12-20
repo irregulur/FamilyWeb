@@ -19,6 +19,24 @@
 		if (e.key === 'ArrowLeft' && data.prev) goto(`/m/${data.prev}`);
 		if (e.key === 'ArrowRight' && data.next) goto(`/m/${data.next}`);
 	}
+
+	let swipe: { x: number; y: number } | null = null;
+	function ontouchstart(e: TouchEvent) {
+		if (e.touches.length !== 1 || (e.target instanceof Element && e.target.closest('video'))) {
+			swipe = null;
+			return;
+		}
+		swipe = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+	}
+	function ontouchend(e: TouchEvent) {
+		if (!swipe || e.changedTouches.length !== 1) return;
+		const dx = e.changedTouches[0].clientX - swipe.x;
+		const dy = e.changedTouches[0].clientY - swipe.y;
+		swipe = null;
+		if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+		if (dx < 0 && data.next) goto(`/m/${data.next}`);
+		if (dx > 0 && data.prev) goto(`/m/${data.prev}`);
+	}
 </script>
 
 <svelte:window {onkeydown} />
@@ -27,16 +45,17 @@
 <div class="flex items-center justify-between pt-8">
 	<a href={year ? `/year/${year}` : '/undated'} class="text-sm text-muted hover:text-ink">← Back to {year ?? 'the mystery box'}</a>
 	<div class="flex gap-2">
-		<a href={data.prev ? `/m/${data.prev}` : undefined} class="btn-ghost h-9! w-9! px-0! {data.prev ? '' : 'pointer-events-none opacity-30'}" aria-label="Previous">←</a>
-		<a href={data.next ? `/m/${data.next}` : undefined} class="btn-ghost h-9! w-9! px-0! {data.next ? '' : 'pointer-events-none opacity-30'}" aria-label="Next">→</a>
+		<a href={data.prev ? `/m/${data.prev}` : undefined} class="btn-ghost h-11! w-11! px-0! sm:h-9! sm:w-9! {data.prev ? '' : 'pointer-events-none opacity-30'}" aria-label="Previous">←</a>
+		<a href={data.next ? `/m/${data.next}` : undefined} class="btn-ghost h-11! w-11! px-0! sm:h-9! sm:w-9! {data.next ? '' : 'pointer-events-none opacity-30'}" aria-label="Next">→</a>
 	</div>
 </div>
 
 <figure class="mt-5">
-	<div class="relative overflow-hidden rounded-md bg-black shadow-soft">
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<div class="relative overflow-hidden rounded-md bg-black shadow-soft" {ontouchstart} {ontouchend}>
 		{#if item.kind === 'video'}
 			<!-- svelte-ignore a11y_media_has_caption -->
-			<video src="/files/{item.id}/video.mp4" poster="/files/{item.id}/large.webp" controls preload="metadata" class="max-h-[78vh] w-full"></video>
+			<video src="/files/{item.id}/video.mp4" poster="/files/{item.id}/large.webp" controls playsinline preload="metadata" class="max-h-[78vh] w-full"></video>
 		{:else}
 			<div class="relative mx-auto w-fit">
 				<img src="/files/{item.id}/large.webp" alt={item.title ?? ''} class="max-h-[78vh] object-contain" />
@@ -60,11 +79,11 @@
 			{#if item.uploader}<span>Added by {item.uploader}</span>{/if}
 			{#if item.editor}<span>Details by {item.editor}</span>{/if}
 			<div class="mt-3 flex flex-wrap gap-2 md:justify-end">
-				{#if !showEditor}<button class="btn-ghost h-9!" onclick={() => (editing = true)}>✎ Edit details</button>{/if}
-				<a href="/files/{item.id}/original" class="btn-ghost h-9!">Download</a>
+				{#if !showEditor}<button class="btn-ghost h-11! sm:h-9!" onclick={() => (editing = true)}>✎ Edit details</button>{/if}
+				<a href="/files/{item.id}/original" class="btn-ghost h-11! sm:h-9!">Download</a>
 				{#if data.canDelete}
 					<form method="POST" action="?/delete" onsubmit={(e) => confirm("Delete this for everyone? This can't be undone.") || e.preventDefault()}>
-						<button class="btn-ghost h-9! hover:border-red-700! hover:text-red-700">Delete</button>
+						<button class="btn-ghost h-11! hover:border-red-700! hover:text-red-700 sm:h-9!">Delete</button>
 					</form>
 				{/if}
 			</div>

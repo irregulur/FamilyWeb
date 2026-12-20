@@ -113,6 +113,12 @@
 	.tile .stamp.always {
 		@apply opacity-100;
 	}
+	/* Touch devices have no hover, so show photo date stamps by default */
+	@media (hover: none) {
+		.tile .stamp {
+			@apply opacity-100;
+		}
+	}
 
 	/* The 90s film-camera date stamp: '94 12 25 */
 	.stamp {

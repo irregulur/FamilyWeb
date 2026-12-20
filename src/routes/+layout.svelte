@@ -52,11 +52,11 @@
 			</form>
 		</div>
 		<!-- On phones: the links get their own row -->
-		<nav class="flex gap-5 overflow-x-auto px-5 pb-2.5 text-sm md:hidden">
+		<nav class="flex gap-5 overflow-x-auto px-5 pb-1.5 text-sm md:hidden">
 			{#each links as l (l.href)}
-				<a href={l.href} class="whitespace-nowrap {current(l.href) ? 'text-ink' : 'text-muted'}">{l.name}</a>
+				<a href={l.href} class="py-1.5 whitespace-nowrap {current(l.href) ? 'text-ink' : 'text-muted'}">{l.name}</a>
 			{/each}
-			<form method="POST" action="/logout" class="ml-auto"><button class="whitespace-nowrap text-muted">Log out</button></form>
+			<form method="POST" action="/logout" class="ml-auto"><button class="py-1.5 whitespace-nowrap text-muted">Log out</button></form>
 		</nav>
 	</header>
 {/if}

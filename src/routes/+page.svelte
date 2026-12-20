@@ -99,7 +99,7 @@
 		{@const more = y.count + y.scenes - y.strip.length}
 		<section
 			id={firstOfDecade.has(y.year) ? `d${Math.floor(y.year / 10) * 10}` : undefined}
-			class="grid scroll-mt-24 gap-3.5 border-t border-line py-6 md:grid-cols-[180px_1fr] md:gap-7 md:py-7"
+			class="grid scroll-mt-32 gap-3.5 border-t border-line py-6 md:grid-cols-[180px_1fr] md:scroll-mt-24 md:gap-7 md:py-7"
 		>
 			<a href="/year/{y.year}" class="group flex items-baseline gap-3.5 md:block">
 				<h3 class="text-[40px] leading-[0.95] transition group-hover:text-gold md:text-[50px]">{y.year}</h3>
@@ -156,7 +156,7 @@
 
 <!-- Occasions -->
 {#if shownOccasions.length}
-	<div id="occasions" class="mt-20 mb-7 scroll-mt-24 md:mt-24">
+	<div id="occasions" class="mt-20 mb-7 scroll-mt-32 md:mt-24 md:scroll-mt-24">
 		<p class="eyebrow mb-1.5">{ch.occasions}</p>
 		<h2 class="text-3xl md:text-[38px]">The days we celebrated</h2>
 	</div>
@@ -222,5 +222,10 @@
 	}
 	.caption {
 		background: linear-gradient(transparent, rgb(0 0 0 / 0.55));
+	}
+	@media (hover: none) {
+		.caption {
+			opacity: 1;
+		}
 	}
 </style>
