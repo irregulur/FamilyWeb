@@ -65,14 +65,14 @@
 		{/if}
 	</div>
 	<figcaption class="mt-6 grid gap-x-10 gap-y-4 md:grid-cols-[1fr_auto]">
-		<div>
-			<p class="eyebrow flex flex-wrap gap-x-2">
-				<span>{formatTakenAt(item.taken_at)}</span>
-				{#if occasion}<span>·</span><a href="/occasion/{occasion.slug}" class="hover:text-ink">{occasion.name}</a>{/if}
+		<div class="text-center md:text-left">
+			<h1 class="text-4xl leading-tight md:text-5xl">{item.title ?? (item.kind === 'video' ? 'A home video' : 'A photograph')}</h1>
+			<p class="mt-2 font-serif text-xl text-ink/90 md:text-2xl">
+				{formatTakenAt(item.taken_at)}
+				{#if occasion}<span class="text-muted"> · </span><a href="/occasion/{occasion.slug}" class="text-gold hover:text-ink">{occasion.name}</a>{/if}
 			</p>
-			<h1 class="mt-2 text-4xl leading-tight md:text-5xl">{item.title ?? (item.kind === 'video' ? 'A home video' : 'A photograph')}</h1>
-			{#if item.description}<p class="mt-3 max-w-2xl text-lg text-muted">{item.description}</p>{/if}
-			<div class="mt-5">
+			{#if item.description}<p class="mt-3 max-w-2xl text-lg text-muted max-md:mx-auto">{item.description}</p>{/if}
+			<div class="mt-5 flex justify-center md:justify-start">
 				{#key item.id}<People people={data.people} media={[item.id]} />{/key}
 			</div>
 		</div>

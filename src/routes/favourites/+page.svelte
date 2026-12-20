@@ -18,7 +18,7 @@
 		<p class="eyebrow">Best of</p>
 		<h1 class="mt-3 text-5xl leading-[1.05] md:text-6xl">Favourites</h1>
 		<p class="mt-4 max-w-2xl text-muted">
-			Photos, videos and tape scenes someone in the family tapped <b>♥ Favourite</b> on.
+			Photos, videos and tape memories someone in the family tapped <b>♥ Favourite</b> on.
 		</p>
 	</div>
 	<div class="flex flex-wrap items-center gap-3">
@@ -45,15 +45,15 @@
 {#if !total}
 	<p class="border-t border-line pt-8 text-muted">
 		{tab === 'mine'
-			? 'You haven’t favourited anything yet — open any photo, video or tape scene and tap ♡ Favourite.'
-			: 'Nobody has favourited anything yet — open any photo, video or tape scene and tap ♡ Favourite.'}
+			? 'You haven’t favourited anything yet — open any photo, video or tape memory and tap ♡ Favourite.'
+			: 'Nobody has favourited anything yet — open any photo, video or tape memory and tap ♡ Favourite.'}
 	</p>
 {:else}
 	{#if shown.scenes.length}
 		<section class="border-t border-line pt-8">
 			<div class="mb-5 flex items-baseline justify-between">
 				<h2 class="text-3xl">On tape</h2>
-				<span class="mono text-muted">{count(shown.scenes.length, 'scene')}</span>
+				<span class="mono text-muted">{count(shown.scenes.length, 'memory', 'memories')}</span>
 			</div>
 			<SceneGrid scenes={shown.scenes} />
 		</section>

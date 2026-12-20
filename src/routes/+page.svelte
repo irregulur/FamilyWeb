@@ -229,8 +229,7 @@
 					<div class="p-3.5 md:p-4">
 						<h3 class="font-serif text-xl leading-tight group-hover:text-gold md:text-2xl">The {c.decade}s</h3>
 						<p class="mt-1 text-xs text-muted md:text-sm">
-							{count(c.totalItems, 'memory', 'memories')}
-							{#if c.totalScenes}<span class="text-pine"> · {count(c.totalScenes, 'scene')}</span>{/if}
+							{count(c.totalItems + c.totalScenes, 'memory', 'memories')}
 						</p>
 					</div>
 				</a>

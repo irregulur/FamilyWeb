@@ -18,7 +18,7 @@
 	<p class="eyebrow">Who's who</p>
 	<h1 class="mt-3 text-5xl leading-[1.05] md:text-6xl">People</h1>
 	<p class="mt-4 max-w-2xl text-muted">
-		Everyone someone has tagged in a photo, video or scene on tape. To tag someone, open a photo or scene and tap <b>+ Tag someone</b>.
+		Everyone someone has tagged in a photo, video or memory on tape. To tag someone, open a photo or memory and tap <b>+ Tag someone</b>.
 	</p>
 </section>
 

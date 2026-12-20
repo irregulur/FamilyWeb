@@ -61,8 +61,8 @@
 		{#if data.scenes.length}
 			<section class="border-t border-line py-8">
 				<div class="mb-5 flex items-baseline justify-between">
-					<h2 class="text-3xl">Scenes on tape</h2>
-					<span class="mono text-muted">{count(data.scenes.length, 'scene')}</span>
+					<h2 class="text-3xl">Memories on tape</h2>
+					<span class="mono text-muted">{count(data.scenes.length, 'memory', 'memories')}</span>
 				</div>
 				<SceneGrid scenes={data.scenes} />
 			</section>

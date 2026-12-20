@@ -20,7 +20,7 @@
 		<p class="eyebrow">Memories with</p>
 		<h1 class="mt-3 text-5xl leading-[1.05] md:text-6xl">{data.person.name}</h1>
 		<p class="mt-4 text-muted">
-			{dots(count(data.items.length, 'photo or video', 'photos and videos'), count(data.scenes.length, 'scene on tape', 'scenes on tape')) ||
+			{dots(count(data.items.length, 'photo or video', 'photos and videos'), count(data.scenes.length, 'memory on tape', 'memories on tape')) ||
 				'Not tagged in anything yet.'}
 		</p>
 	</div>

@@ -20,7 +20,7 @@
 				{data.digitized === data.tapes.length
 					? `All ${count(data.tapes.length, 'tape')} digitized.`
 					: `${data.digitized} of ${count(data.tapes.length, 'tape')} digitized so far.`}
-				Each line on a label is a scene you can jump straight to.
+				Each line on a label is a memory you can jump straight to.
 			</p>
 		{/if}
 	</div>
@@ -33,7 +33,7 @@
 	<section class="card mx-auto max-w-lg p-10! text-center">
 		<p class="font-serif text-3xl">The shelf is empty.</p>
 		<p class="mt-3 text-muted">
-			Add a tape, scan its labels, and type in what's written on them. Each line becomes a scene you can jump straight to —
+			Add a tape, scan its labels, and type in what's written on them. Each line becomes a memory you can jump straight to —
 			and it shows up on the timeline in its year.
 		</p>
 		<form method="POST" action="?/create" class="mt-7"><button class="btn">Add the first tape</button></form>

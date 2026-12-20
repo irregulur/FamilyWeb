@@ -17,7 +17,10 @@
 		<p class="eyebrow">The year</p>
 		<h1 class="mt-2 text-[80px] leading-[0.9] md:text-[112px]">{data.year}</h1>
 		<p class="mt-4 text-muted">
-			{dots(count(data.items.length, 'memory', 'memories'), count(data.scenes.length, 'scene on tape', 'scenes on tape'))}
+			{dots(
+				count(data.items.length, 'photo or video', 'photos & videos'),
+				count(data.scenes.length, 'memory on tape', 'memories on tape')
+			)}
 		</p>
 	</div>
 	<nav class="flex flex-wrap items-center gap-2 font-mono text-sm">

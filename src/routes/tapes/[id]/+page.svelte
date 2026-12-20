@@ -111,7 +111,7 @@
 	</figure>
 
 	<!-- What's written on the box, as a notebook page: tap a line to jump there -->
-	<section class="card p-0! overflow-hidden" aria-label="Scenes on this tape">
+	<section class="card p-0! overflow-hidden" aria-label="Memories on this tape">
 		<div class="flex items-baseline justify-between border-b border-line px-5 py-4">
 			<h2 class="text-2xl">On this tape</h2>
 			<span class="mono text-[11px]! text-muted">{count(data.chapters.length, 'memory', 'memories')}</span>
@@ -140,14 +140,14 @@
 							</span>
 						</button>
 						{#if canPlay}
-							<a href={sceneHref(c)} class="flex shrink-0 items-center self-stretch px-4 text-muted hover:bg-surface-2 hover:text-ink" title="Just this scene, on its own page" aria-label="Open “{c.title}” on its own">⤢</a>
+							<a href={sceneHref(c)} class="flex shrink-0 items-center self-stretch px-4 text-muted hover:bg-surface-2 hover:text-ink" title="Just this memory, on its own page" aria-label="Open “{c.title}” on its own">⤢</a>
 						{/if}
 					</li>
 				{/each}
 			</ol>
 		{:else}
 			<p class="px-5 py-6 text-muted">
-				<a href="/tapes/{tape.id}/edit" class="link">Write down what's on this tape</a> — each line becomes a scene.
+				<a href="/tapes/{tape.id}/edit" class="link">Write down what's on this tape</a> — each line becomes a memory.
 			</p>
 		{/if}
 	</section>

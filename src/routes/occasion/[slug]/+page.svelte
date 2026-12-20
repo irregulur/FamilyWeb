@@ -16,7 +16,12 @@
 	<div>
 		<p class="eyebrow flex items-center gap-2"><span class="h-2 w-2 rounded-full" style:background={data.occasion.color}></span> The days we celebrated</p>
 		<h1 class="mt-3 text-5xl leading-[1.05] md:text-6xl">{data.occasion.name}</h1>
-		<p class="mt-4 text-muted">{dots(count(data.count, 'memory', 'memories'), count(data.scenes, 'scene on tape', 'scenes on tape'))}, through the years</p>
+		<p class="mt-4 text-muted">
+			{dots(
+				count(data.count, 'photo or video', 'photos & videos'),
+				count(data.scenes, 'memory on tape', 'memories on tape')
+			)}, through the years
+		</p>
 	</div>
 	<Slideshow title={data.occasion.name} items={allItems} scenes={allScenes} />
 </section>

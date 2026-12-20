@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { dots, formatDuration, formatTakenAt } from '#lib/format.ts';
+	import { formatDuration, formatTakenAt } from '#lib/format.ts';
 	import Comments from '#lib/components/Comments.svelte';
 	import FavouriteButton from '#lib/components/FavouriteButton.svelte';
 	import People from '#lib/components/People.svelte';
@@ -131,14 +131,17 @@
 
 <div class="pt-8"><a href="/tapes/{tape.id}" class="text-sm text-muted hover:text-ink">← {tape.name}</a></div>
 
-<header class="mt-6">
-	<p class="eyebrow">A scene on tape</p>
-	<h1 class="mt-2 text-4xl leading-[1.05] md:text-5xl">{clip.title}</h1>
-	<p class="mono mt-3 text-muted">
-		{dots(clip.taken_at ? formatTakenAt(clip.taken_at) : '', formatDuration(clip.end - clip.start))}
+<header class="mt-6 text-center md:text-left">
+	<p class="eyebrow">A memory on tape</p>
+	<h1 class="mt-2 text-4xl leading-[1.08] md:text-5xl">{clip.title}</h1>
+	{#if clip.taken_at}
+		<p class="mt-3 font-serif text-xl text-ink/90 md:text-2xl">{formatTakenAt(clip.taken_at)}</p>
+	{/if}
+	<p class="mono mt-2 text-muted">
+		{formatDuration(clip.end - clip.start)}
 		{#if occasion}· <a href="/occasion/{occasion.slug}" class="hover:text-ink">{occasion.name}</a>{/if}
 	</p>
-	<div class="mt-5">
+	<div class="mt-5 flex justify-center md:justify-start">
 		{#key clip.id}<People people={data.people} chapter={clip.id} />{/key}
 	</div>
 </header>
@@ -190,7 +193,7 @@
 				<button
 					type="button"
 					onclick={togglePlay}
-					aria-label="Play scene"
+					aria-label="Play memory"
 					class="absolute inset-0 z-[2] grid place-items-center bg-black/15 transition hover:bg-black/25"
 				>
 					<span class="grid h-16 w-16 place-items-center rounded-full bg-black/70 text-white shadow-lg backdrop-blur-xs">
@@ -241,7 +244,7 @@
 						video.currentTime = Number(e.currentTarget.value);
 						showControls(true);
 					}}
-					aria-label="Seek within this scene"
+					aria-label="Seek within this memory"
 				/>
 
 				<span class="shrink-0 font-mono text-[11px] text-white/80 tabular-nums sm:text-xs">{formatTime(duration)}</span>
@@ -278,8 +281,8 @@
 	<aside class="space-y-3 text-sm">
 		{#key clip.id}<FavouriteButton info={data.favourite} chapter={clip.id} full />{/key}
 		<a href="/tapes/{tape.id}?t={Math.floor(clip.start)}&play" class="btn-ghost w-full">Watch the whole tape from here</a>
-		<a href="{sceneHref(clip)}/download" class="btn-ghost w-full" download>⬇ Save this scene as a video</a>
-		<a href="/tapes/{tape.id}/edit#scene-{clip.id}" class="btn-ghost w-full">✎ Change this scene’s start or end</a>
+		<a href="{sceneHref(clip)}/download" class="btn-ghost w-full" download>⬇ Save this memory as a video</a>
+		<a href="/tapes/{tape.id}/edit#scene-{clip.id}" class="btn-ghost w-full">✎ Change this memory’s start or end</a>
 		<nav class="grid grid-cols-2 gap-3 pt-4">
 			{#each [{ c: data.prev, label: '← Before' }, { c: data.next, label: 'After →' }] as { c, label } (label)}
 				{#if c}
