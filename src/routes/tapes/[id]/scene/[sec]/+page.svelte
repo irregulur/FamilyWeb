@@ -298,13 +298,3 @@
 {#key clip.id}
 	<Comments initial={data.comments} chapter={clip.id} currentUserId={data.user!.id} isAdmin={!!data.user?.is_admin} />
 {/key}
-
-<style>
-	.screen .date {
-		z-index: 2;
-		color: var(--osd);
-		text-shadow:
-			0 0 8px rgb(255 140 0 / 0.55),
-			1px 1px 0 rgb(0 0 0 / 0.6);
-	}
-</style>

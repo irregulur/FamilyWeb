@@ -176,13 +176,3 @@
 		Got the box? <a href="/tapes/{tape.id}/edit" class="link">Add a scan of the labels</a> — handwriting is part of the memory.
 	</p>
 {/if}
-
-<style>
-	.screen .date {
-		z-index: 2;
-		color: var(--osd);
-		text-shadow:
-			0 0 8px rgb(255 140 0 / 0.55),
-			1px 1px 0 rgb(0 0 0 / 0.6);
-	}
-</style>

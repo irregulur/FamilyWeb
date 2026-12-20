@@ -9,8 +9,6 @@
 
 	const s = $derived(data.settings);
 	const photos = $derived(data.totals.all_ - data.totals.videos);
-	const first = $derived(data.years[0]?.year);
-	const last = $derived(data.years.at(-1)?.year);
 	const empty = $derived(!data.totals.all_ && !data.years.length && !data.tapes.length);
 
 	const shownOccasions = $derived(OCCASIONS.filter((o) => data.occasions[o.slug]));
@@ -92,8 +90,7 @@
 <section class="relative mt-6 rounded-2xl border border-line bg-surface px-5 py-8 text-center shadow-soft md:mt-10 md:px-10 md:py-12">
 	<div class="pointer-events-none absolute inset-2 rounded-xl border border-line/70 md:inset-3" aria-hidden="true"></div>
 	<div class="relative z-[1]">
-		<p class="eyebrow">{first ? `Home movies & photographs · ${first === last ? first : `${first} — ${last}`}` : 'Home movies & photographs'}</p>
-		<h1 class="mt-3 text-[clamp(34px,5vw,56px)] leading-[1.05]">
+		<h1 class="text-[clamp(34px,5vw,56px)] leading-[1.05]">
 			{s.headline}{#if s.headline_italic}<br /><em class="text-muted">{s.headline_italic}</em>{/if}
 		</h1>
 		<p class="mx-auto mt-4 max-w-[44ch] text-base leading-relaxed text-muted md:text-lg">{s.intro}</p>
@@ -116,8 +113,8 @@
 			>
 				{#each dedications as d, i (i)}
 					<div>
-						<p class="eyebrow">{d.label || 'For the family'}</p>
-						<blockquote class="mt-2 font-serif text-xl leading-snug italic md:text-[22px]">“{d.text}”</blockquote>
+						{#if d.label}<p class="eyebrow mb-2">{d.label}</p>{/if}
+						<blockquote class="font-serif text-xl leading-snug italic md:text-[22px]">“{d.text}”</blockquote>
 						{#if d.from}<p class="mt-2 text-sm text-muted">— {d.from}</p>{/if}
 					</div>
 				{/each}
