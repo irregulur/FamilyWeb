@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
+	import VideoPlayer from '#lib/components/VideoPlayer.svelte';
 	import { count, dots, formatDuration, formatTakenAt, tapeSpan, workText } from '#lib/format.ts';
 	import { occasionBySlug } from '#lib/occasions.ts';
 	import { formatTime, sceneHref, sceneThumb } from '#lib/tapes.ts';
@@ -73,22 +74,17 @@
 
 <div class="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
 	<!-- The recording -->
-	<figure class="screen relative overflow-hidden rounded-md bg-black shadow-soft lg:sticky lg:top-24">
+	<figure class="lg:sticky lg:top-24">
 		{#if ready}
-			<!-- svelte-ignore a11y_media_has_caption -->
-			<video
-				bind:this={video}
+			<VideoPlayer
+				bind:video
 				bind:currentTime={now}
 				{onloadedmetadata}
 				src="/files/{tape.media_id}/video.mp4?v={tape.version ?? 0}"
 				poster="/files/{tape.media_id}/large.webp?v={tape.version ?? 0}"
-				controls
-				playsinline
-				preload="metadata"
-				class="aspect-[4/3] w-full bg-black"
-			></video>
+			/>
 		{:else}
-			<div class="scanlines relative flex aspect-[4/3] flex-col items-center justify-center gap-3 p-8 text-center text-white/75">
+			<div class="scanlines relative flex aspect-[4/3] flex-col items-center justify-center gap-3 overflow-hidden rounded-md bg-black p-8 text-center text-white/75 shadow-soft">
 				<span class="osd top-5 left-6 text-[13px]">{tape.status === 'processing' ? 'REW ◀◀' : 'STOP ■'}</span>
 				<p class="font-mono text-sm tracking-[0.3em] text-white">
 					{tape.status === 'processing' ? 'GETTING READY…' : 'NO SIGNAL'}

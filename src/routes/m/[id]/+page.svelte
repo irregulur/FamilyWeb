@@ -6,6 +6,7 @@
 	import EditDetails from '#lib/components/EditDetails.svelte';
 	import FavouriteButton from '#lib/components/FavouriteButton.svelte';
 	import People from '#lib/components/People.svelte';
+	import VideoPlayer from '#lib/components/VideoPlayer.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -56,8 +57,13 @@
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div class="relative overflow-hidden rounded-md bg-black shadow-soft" {ontouchstart} {ontouchend}>
 		{#if item.kind === 'video'}
-			<!-- svelte-ignore a11y_media_has_caption -->
-			<video src="/files/{item.id}/video.mp4" poster="/files/{item.id}/large.webp" controls playsinline preload="metadata" class="max-h-[78vh] w-full"></video>
+			{#key item.id}
+				<VideoPlayer
+					src="/files/{item.id}/video.mp4"
+					poster="/files/{item.id}/large.webp"
+					videoClass="max-h-[78vh] w-full bg-black"
+				/>
+			{/key}
 		{:else}
 			<div class="relative mx-auto w-fit">
 				<img src="/files/{item.id}/large.webp" alt={item.title ?? ''} class="max-h-[78vh] object-contain" />
