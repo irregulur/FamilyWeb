@@ -61,9 +61,9 @@
 <div class="pt-8"><a href="/tapes" class="text-sm text-muted hover:text-ink">← The tape shelf</a></div>
 
 <!-- Header: the cassette and what it is -->
-<header class="mt-6 flex flex-col items-start gap-6 sm:flex-row sm:items-center">
+<header class="mt-6 flex flex-col items-center gap-5 text-center sm:flex-row sm:items-center">
 	<div class="w-40 shrink-0 -rotate-1"><Cassette {tape} subtitle={years} /></div>
-	<div class="min-w-0 flex-1">
+	<div class="min-w-0 flex-1 text-center">
 		<p class="eyebrow">Tape</p>
 		<h1 class="mt-2 text-4xl leading-[1.05] md:text-5xl">{tape.name}</h1>
 		{#if tapeSpan(tape)}<p class="mt-2 font-serif text-2xl text-ink/80 italic">{tapeSpan(tape)}</p>{/if}
@@ -72,7 +72,7 @@
 		</p>
 		{#if ready && work}<p class="mt-2 text-sm text-accent">Being worked on: {workText(work)}. You can keep watching meanwhile.</p>{/if}
 	</div>
-	<a href="/tapes/{tape.id}/edit" class="btn-ghost">✎ Edit tape & labels</a>
+	<a href="/tapes/{tape.id}/edit" class="btn-ghost shrink-0">✎ Edit tape & labels</a>
 </header>
 
 <div class="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
@@ -121,21 +121,22 @@
 				{#each data.chapters as c (c.id)}
 					{@const occasion = occasionBySlug(c.occasion)}
 					{@const canPlay = ready && c.start != null}
-					<li class="flex items-center border-b border-line last:border-0">
+					<li class="flex items-stretch border-b border-line last:border-0">
 						<button
-							class="group flex min-w-0 flex-1 items-center gap-4 px-5 py-3 text-left transition {playing === c.id ? 'bg-surface-2' : canPlay ? 'hover:bg-surface-2' : 'cursor-default'}"
+							class="group flex min-w-0 flex-1 items-start gap-3.5 px-4 py-3.5 text-left transition sm:px-5 {playing === c.id ? 'bg-surface-2' : canPlay ? 'hover:bg-surface-2' : 'cursor-default'}"
 							disabled={!canPlay}
 							onclick={() => play(c.start)}
 						>
-							<span class="w-14 shrink-0 font-mono text-xs {playing === c.id ? 'text-accent' : 'text-muted'}">
+							<span class="w-14 shrink-0 pt-1 font-mono text-xs {playing === c.id ? 'text-accent' : 'text-muted'}">
 								{playing === c.id ? '▶ ' : ''}{c.start != null ? formatTime(c.start) : '–'}
 							</span>
 							<span class="min-w-0 flex-1">
-								<span class="block truncate font-serif text-xl leading-tight italic">{c.title}</span>
-								{#if c.taken_at || occasion}
-									<span class="block text-xs text-muted">
-										{dots(c.taken_at ? formatTakenAt(c.taken_at) : '', occasion?.name ?? '')}
-									</span>
+								<span class="block font-serif text-xl leading-snug italic">{c.title}</span>
+								{#if c.taken_at}
+									<span class="mt-1 block text-xs text-muted">{formatTakenAt(c.taken_at)}</span>
+								{/if}
+								{#if occasion}
+									<span class="mt-0.5 block text-xs text-gold">{occasion.name}</span>
 								{/if}
 							</span>
 						</button>
