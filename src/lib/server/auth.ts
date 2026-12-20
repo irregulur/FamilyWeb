@@ -93,6 +93,10 @@ export function openInvite(code: string) {
 		.get(code, Date.now()) as { code: string; note: string | null } | undefined;
 }
 
+export function inviteUsed(code: string) {
+	return !!db.prepare('SELECT 1 FROM invites WHERE code = ? AND used_by IS NOT NULL').get(code);
+}
+
 export function openInvites() {
 	return db
 		.prepare('SELECT code, note, expires_at FROM invites WHERE used_by IS NULL AND expires_at > ? ORDER BY expires_at DESC')
