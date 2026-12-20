@@ -207,19 +207,17 @@
 <!-- Visual Chapter Grid -->
 {#if decadeChapters.length || data.tapes.length || shownOccasions.length}
 	<section class="mt-12 md:mt-16">
-		<div class="mb-5 flex flex-wrap items-end justify-between gap-4">
-			<div>
-				<p class="eyebrow mb-1">Open a chapter</p>
-				<h2 class="text-3xl md:text-[38px]">Browse the archive</h2>
-			</div>
-			{#if summaryLine}<span class="mono text-muted">{summaryLine}</span>{/if}
+		<div class="mb-6 text-center">
+			<p class="eyebrow mb-1">Open a chapter</p>
+			<h2 class="text-3xl md:text-[38px]">Browse the archive</h2>
+			{#if summaryLine}<p class="mono mt-2 text-muted">{summaryLine}</p>{/if}
 		</div>
 
 		<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5">
 			{#each decadeChapters as c (c.decade)}
 				<a
 					href={c.href}
-					class="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-soft transition hover:-translate-y-0.5 hover:border-gold/60 max-sm:last:odd:col-span-2"
+					class="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface text-center shadow-soft transition hover:-translate-y-0.5 hover:border-gold/60 max-sm:last:odd:col-span-2"
 				>
 					<div class="tile aspect-[4/3] rounded-none! {c.cover?.scene ? 'scanlines' : ''}">
 						{#if c.cover}
@@ -239,7 +237,7 @@
 				{@const xmas = data.occasions.christmas}
 				<a
 					href="/occasion/christmas"
-					class="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-soft transition hover:-translate-y-0.5 hover:border-gold/60 max-sm:last:odd:col-span-2"
+					class="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface text-center shadow-soft transition hover:-translate-y-0.5 hover:border-gold/60 max-sm:last:odd:col-span-2"
 				>
 					<div class="tile aspect-[4/3] rounded-none!">
 						{#if xmas.cover}<img src="/files/{xmas.cover}/thumb.webp" alt="" loading="lazy" />{/if}
@@ -258,72 +256,39 @@
 		<div class="mt-3 grid grid-cols-2 gap-3 md:mt-5 md:gap-5">
 			<a
 				href="/favourites"
-				class="group flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-4 shadow-soft transition hover:-translate-y-0.5 hover:border-gold/60 md:px-5"
+				class="group flex flex-col items-center rounded-xl border border-line bg-surface px-3 py-4 text-center shadow-soft transition hover:-translate-y-0.5 hover:border-gold/60 md:px-5"
 			>
 				<span class="font-serif text-2xl text-accent" aria-hidden="true">♥</span>
-				<div class="min-w-0">
-					<h3 class="font-serif text-lg leading-tight group-hover:text-gold md:text-xl">Favourites</h3>
-					<p class="mt-0.5 truncate text-xs text-muted md:text-sm">Most-loved memories</p>
-				</div>
+				<h3 class="mt-1 font-serif text-lg leading-tight group-hover:text-gold md:text-xl">Favourites</h3>
+				<p class="mt-1 text-xs leading-snug text-muted md:text-sm">Most-loved memories</p>
 			</a>
 			<a
 				href="/people"
-				class="group flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-4 shadow-soft transition hover:-translate-y-0.5 hover:border-gold/60 md:px-5"
+				class="group flex flex-col items-center rounded-xl border border-line bg-surface px-3 py-4 text-center shadow-soft transition hover:-translate-y-0.5 hover:border-gold/60 md:px-5"
 			>
 				<span class="font-serif text-2xl text-gold" aria-hidden="true">☺</span>
-				<div class="min-w-0">
-					<h3 class="font-serif text-lg leading-tight group-hover:text-gold md:text-xl">People</h3>
-					<p class="mt-0.5 truncate text-xs text-muted md:text-sm">Browse by family member</p>
-				</div>
+				<h3 class="mt-1 font-serif text-lg leading-tight group-hover:text-gold md:text-xl">People</h3>
+				<p class="mt-1 text-xs leading-snug text-muted md:text-sm">Browse by family member</p>
 			</a>
-		</div>
-	</section>
-{/if}
-
-<!-- Jump straight to any year (+ Mystery box) -->
-{#if data.years.length || data.undated}
-	<section class="mt-12 border-t border-line pt-8 md:mt-14">
-		<p class="eyebrow">Or jump to a year</p>
-		<div class="mt-4 flex flex-wrap gap-2">
-			{#each data.years as y (y.year)}
-				<a
-					href="/year/{y.year}"
-					class="inline-flex items-baseline gap-2 rounded-full border border-line bg-surface px-4 py-2 transition hover:border-ink"
-				>
-					<span class="font-serif text-lg leading-none">{y.year}</span>
-					<span class="font-mono text-xs text-muted">{y.count + y.scenes}</span>
-				</a>
-			{/each}
-			{#if data.undated}
-				<a
-					href="/undated"
-					class="inline-flex items-baseline gap-2 rounded-full border border-dashed border-gold/70 bg-surface px-4 py-2 transition hover:border-ink"
-				>
-					<span class="font-serif text-lg leading-none italic">Mystery box</span>
-					<span class="font-mono text-xs text-gold">{data.undated} undated</span>
-				</a>
-			{/if}
 		</div>
 	</section>
 {/if}
 
 <!-- Tapes shelf preview -->
 {#if data.tapes.length}
-	<div id="tapes" class="mt-16 mb-6 flex flex-wrap items-end justify-between gap-4 border-t border-line pt-10 md:mt-20">
-		<div>
-			<p class="eyebrow mb-1">Home movies</p>
-			<h2 class="text-3xl md:text-[38px]">The tape shelf</h2>
-		</div>
-		<a href="/tapes" class="text-sm text-muted hover:text-ink">See all {count(data.tapes.length, 'tape')} →</a>
+	<div id="tapes" class="mt-16 mb-7 border-t border-line pt-10 text-center md:mt-20">
+		<p class="eyebrow mb-1">Home movies</p>
+		<h2 class="text-3xl md:text-[38px]">The tape shelf</h2>
+		<p class="mt-2"><a href="/tapes" class="text-sm text-muted hover:text-ink">See all {count(data.tapes.length, 'tape')} →</a></p>
 	</div>
-	<div class="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4 md:gap-6">
+	<div class="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-6">
 		{#each data.tapes.slice(0, 4) as tape (tape.id)}
-			<a href="/tapes/{tape.id}" class="group block">
+			<a href="/tapes/{tape.id}" class="group block text-center">
 				<div class="transition duration-500 group-hover:-translate-y-1 group-hover:-rotate-1">
 					<Cassette {tape} subtitle={tape.first_year ? String(tape.first_year) : ''} />
 				</div>
 				<p class="mt-4 font-serif text-[20px] leading-tight md:text-[22px]">{tape.name}</p>
-				{#if tapeSpan(tape)}<p class="mt-1 font-serif text-base text-ink/80 italic md:text-lg">{tapeSpan(tape)}</p>{/if}
+				{#if tapeSpan(tape)}<p class="mt-1 font-serif text-[13px] whitespace-nowrap text-ink/80 italic sm:text-base md:text-lg">{tapeSpan(tape)}</p>{/if}
 				<p class="mono mt-0.5 text-[11px]! text-muted">
 					{dots(
 						tape.status === 'ready' ? formatDuration(tape.duration) : tape.media_id ? 'getting ready' : 'not digitized yet'
@@ -336,7 +301,7 @@
 
 <!-- Occasions -->
 {#if shownOccasions.length}
-	<div id="occasions" class="mt-16 mb-6 scroll-mt-32 border-t border-line pt-10 md:mt-20 md:scroll-mt-24">
+	<div id="occasions" class="mt-16 mb-7 scroll-mt-32 border-t border-line pt-10 text-center md:mt-20 md:scroll-mt-24">
 		<p class="eyebrow mb-1">Occasions</p>
 		<h2 class="text-3xl md:text-[38px]">The days we celebrated</h2>
 	</div>
