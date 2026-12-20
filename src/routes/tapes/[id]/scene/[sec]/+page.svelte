@@ -163,7 +163,8 @@
 				onplay={() => {
 					finished = false;
 					buffering = false;
-					showControls(true);
+					clearTimeout(hideTimer);
+					controlsVisible = false;
 				}}
 				onpause={() => {
 					buffering = false;
