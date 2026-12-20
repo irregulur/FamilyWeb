@@ -4,7 +4,7 @@
 	import Cassette from '#lib/components/Cassette.svelte';
 	import { count, dots, formatDuration, formatTakenAt, tapeSpan, workText } from '#lib/format.ts';
 	import { occasionBySlug } from '#lib/occasions.ts';
-	import { formatTime, sceneHref } from '#lib/tapes.ts';
+	import { formatTime, sceneHref, sceneThumb } from '#lib/tapes.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -123,15 +123,31 @@
 					{@const canPlay = ready && c.start != null}
 					<li class="flex items-stretch border-b border-line last:border-0">
 						<button
-							class="group flex min-w-0 flex-1 items-start gap-3.5 px-4 py-3.5 text-left transition sm:px-5 {playing === c.id ? 'bg-surface-2' : canPlay ? 'hover:bg-surface-2' : 'cursor-default'}"
+							class="group flex min-w-0 flex-1 items-start gap-3.5 px-4 py-3 text-left transition sm:px-5 {playing === c.id ? 'bg-surface-2' : canPlay ? 'hover:bg-surface-2' : 'cursor-default'}"
 							disabled={!canPlay}
 							onclick={() => play(c.start)}
 						>
-							<span class="w-14 shrink-0 pt-1 font-mono text-xs {playing === c.id ? 'text-accent' : 'text-muted'}">
-								{playing === c.id ? '▶ ' : ''}{c.start != null ? formatTime(c.start) : '–'}
-							</span>
+							{#if canPlay && tape.media_id != null}
+								<span class="relative aspect-[4/3] w-20 shrink-0 overflow-hidden rounded bg-surface-2 sm:w-24">
+									<img
+										src={sceneThumb({ ...c, media_id: tape.media_id, version: tape.version })}
+										alt=""
+										loading="lazy"
+										class="h-full w-full object-cover"
+									/>
+									<span
+										class="absolute right-1 bottom-1 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-bold {playing === c.id ? 'text-osd' : 'text-white'}"
+									>
+										{playing === c.id ? '▶ ' : ''}{formatTime(c.start!)}
+									</span>
+								</span>
+							{:else}
+								<span class="w-12 shrink-0 pt-1 font-mono text-xs text-muted">
+									{c.start != null ? formatTime(c.start) : '–'}
+								</span>
+							{/if}
 							<span class="min-w-0 flex-1">
-								<span class="block font-serif text-xl leading-snug italic">{c.title}</span>
+								<span class="block font-serif text-lg leading-snug italic sm:text-xl">{c.title}</span>
 								{#if c.taken_at}
 									<span class="mt-1 block text-xs text-muted">{formatTakenAt(c.taken_at)}</span>
 								{/if}
