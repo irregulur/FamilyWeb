@@ -238,28 +238,34 @@
 </section>
 </div>
 
-<!-- Print-only keepsake gift cards (styled like a cassette label to slip into a Christmas card) -->
+<!-- Print-only letter-sized keepsake gift cards (7" × 4.25", fits 2 per US Letter sheet & slips right into a standard mail envelope) -->
 <section class="print-only">
-	<div class="print-grid">
+	<div class="print-sheet">
 		{#each cardsToPrint as inv (inv.code)}
 			<article class="gift-card">
-				<div class="gift-card-top">
-					<span class="gift-dot"></span>
-					<span class="gift-site">{data.siteName}</span>
-					<span class="gift-tape">PLAY ▶</span>
-				</div>
-				<div class="gift-card-body">
+				<div class="gift-left">
+					<div class="gift-card-top">
+						<span class="gift-dot"></span>
+						<span class="gift-site">{data.siteName}</span>
+						<span class="gift-tape">PLAY ▶</span>
+					</div>
+					<p class="gift-for">{inv.note ? `For ${inv.note}` : 'Your personal invite'}</p>
 					<div class="gift-qr">
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 						{@html qrs[inv.code] ?? ''}
 					</div>
-					<div class="gift-text">
-						<p class="gift-for">{inv.note ? `For ${inv.note}` : 'Your personal invite'}</p>
-						<p class="gift-title">Our family photos &amp; home videos — all in one private place.</p>
-						<p class="gift-how">Point your phone’s camera at this code to open the archive and set up your account.</p>
+					<p class="gift-how">
+						Point your phone’s camera at this code to open our family archive and create your account. Keep this card — scan it anytime to come back.
+					</p>
+					<p class="gift-url">{inv.link}</p>
+				</div>
+
+				<div class="gift-right">
+					<p class="gift-note-head">{inv.note ? `Dear ${inv.note},` : 'A note for you,'}</p>
+					<div class="gift-lines" aria-hidden="true">
+						<span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
 					</div>
 				</div>
-				<p class="gift-url">{inv.link}</p>
 			</article>
 		{/each}
 	</div>
@@ -270,68 +276,72 @@
 		display: none;
 	}
 	@media print {
+		@page {
+			size: letter;
+			margin: 0.45in;
+		}
 		.print-only {
 			display: block;
 		}
-		.print-grid {
-			display: grid;
-			grid-template-columns: repeat(2, 1fr);
-			gap: 16px;
+		.print-sheet {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 0.45in;
 		}
 		.gift-card {
+			width: 7.2in;
+			height: 4.3in;
 			break-inside: avoid;
+			display: grid;
+			grid-template-columns: 3.1in 1fr;
 			border: 1.5px dashed #b9ad9b;
 			border-radius: 10px;
-			padding: 16px;
 			background: #fffdf8;
 			color: #1f1b17;
-		}
-		.gift-card-top {
-			display: flex;
-			align-items: center;
-			gap: 8px;
-			border-bottom: 1px solid #e2dacd;
-			padding-bottom: 8px;
-			margin-bottom: 12px;
-		}
-		.gift-dot {
-			width: 8px;
-			height: 8px;
-			border-radius: 999px;
-			background: #d23a2a;
+			overflow: hidden;
 			-webkit-print-color-adjust: exact;
 			print-color-adjust: exact;
 		}
+		.gift-left {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			text-align: center;
+			padding: 0.24in 0.24in 0.2in;
+			border-right: 1px solid #e2dacd;
+		}
+		.gift-card-top {
+			width: 100%;
+			display: flex;
+			align-items: center;
+			gap: 7px;
+			border-bottom: 1px solid #e2dacd;
+			padding-bottom: 7px;
+			margin-bottom: 10px;
+		}
+		.gift-dot {
+			width: 7px;
+			height: 7px;
+			border-radius: 999px;
+			background: #d23a2a;
+			flex-shrink: 0;
+		}
 		.gift-site {
 			font-family: Georgia, serif;
-			font-size: 16px;
+			font-size: 13px;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
 		}
 		.gift-tape {
 			margin-left: auto;
 			font-family: 'Courier Prime', monospace;
-			font-size: 10px;
+			font-size: 9px;
 			font-weight: 700;
 			letter-spacing: 0.1em;
 			color: #9a7030;
-		}
-		.gift-card-body {
-			display: flex;
-			align-items: center;
-			gap: 14px;
-		}
-		.gift-qr {
-			width: 112px;
-			height: 112px;
 			flex-shrink: 0;
-			background: #fff;
-			padding: 4px;
-			border: 1px solid #e2dacd;
-			border-radius: 6px;
-		}
-		.gift-qr :global(svg) {
-			width: 100%;
-			height: 100%;
-			display: block;
 		}
 		.gift-for {
 			font-family: 'Courier Prime', monospace;
@@ -340,28 +350,58 @@
 			text-transform: uppercase;
 			letter-spacing: 0.08em;
 			color: #7a1f2b;
-			margin-bottom: 4px;
+			margin-bottom: 8px;
 		}
-		.gift-title {
-			font-family: Georgia, serif;
-			font-size: 14px;
-			line-height: 1.25;
-			font-style: italic;
-			margin-bottom: 6px;
+		.gift-qr {
+			width: 1.7in;
+			height: 1.7in;
+			background: #fff;
+			padding: 5px;
+			border: 1px solid #e2dacd;
+			border-radius: 6px;
+		}
+		.gift-qr :global(svg) {
+			width: 100%;
+			height: 100%;
+			display: block;
 		}
 		.gift-how {
-			font-size: 11px;
-			line-height: 1.35;
-			color: #5a5249;
+			margin-top: 9px;
+			font-size: 9.5px;
+			line-height: 1.38;
+			color: #4f473e;
 		}
 		.gift-url {
-			margin-top: 10px;
-			padding-top: 8px;
-			border-top: 1px solid #e2dacd;
+			margin-top: auto;
+			padding-top: 6px;
 			font-family: 'Courier Prime', monospace;
-			font-size: 9px;
-			color: #71695f;
+			font-size: 7.5px;
+			color: #7a7167;
 			word-break: break-all;
+		}
+		.gift-right {
+			display: flex;
+			flex-direction: column;
+			padding: 0.3in 0.32in 0.28in;
+			background: #fffdf8;
+		}
+		.gift-note-head {
+			font-family: Georgia, serif;
+			font-style: italic;
+			font-size: 15px;
+			color: #2c241d;
+			margin-bottom: 0.14in;
+		}
+		.gift-lines {
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+		}
+		.gift-lines span {
+			display: block;
+			border-bottom: 1px solid #e5ddd0;
+			height: 1px;
 		}
 	}
 </style>
