@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { dots, formatDuration, formatTakenAt, osdDate } from '#lib/format.ts';
+	import Comments from '#lib/components/Comments.svelte';
+	import FavouriteButton from '#lib/components/FavouriteButton.svelte';
 	import People from '#lib/components/People.svelte';
 	import { occasionBySlug } from '#lib/occasions.ts';
 	import { formatTime, sceneHref, sceneThumb } from '#lib/tapes.ts';
@@ -274,6 +276,7 @@
 	</div>
 
 	<aside class="space-y-3 text-sm">
+		{#key clip.id}<FavouriteButton info={data.favourite} chapter={clip.id} full />{/key}
 		<a href="/tapes/{tape.id}?t={Math.floor(clip.start)}&play" class="btn-ghost w-full">Watch the whole tape from here</a>
 		<a href="{sceneHref(clip)}/download" class="btn-ghost w-full" download>⬇ Save this scene as a video</a>
 		<a href="/tapes/{tape.id}/edit#scene-{clip.id}" class="btn-ghost w-full">✎ Change this scene’s start or end</a>
@@ -292,6 +295,10 @@
 		</nav>
 	</aside>
 </div>
+
+{#key clip.id}
+	<Comments initial={data.comments} chapter={clip.id} currentUserId={data.user!.id} isAdmin={!!data.user?.is_admin} />
+{/key}
 
 <style>
 	.screen .date {

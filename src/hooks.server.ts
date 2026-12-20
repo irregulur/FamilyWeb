@@ -15,7 +15,7 @@ export const init: ServerInit = () => {
 };
 
 // Everything is private except these.
-const PUBLIC_PATHS = ['/login', '/setup', '/invite/'];
+const PUBLIC_PATHS = ['/login', '/setup', '/invite/', '/manifest.webmanifest', '/icon-', '/apple-touch-icon.png'];
 
 export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.user = sessionUser(event.cookies);

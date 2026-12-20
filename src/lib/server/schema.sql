@@ -101,3 +101,33 @@ CREATE TABLE IF NOT EXISTS chapter_people (
 	PRIMARY KEY (chapter_id, person_id)
 );
 CREATE INDEX IF NOT EXISTS chapter_people_person ON chapter_people(person_id);
+
+-- Family stories and comments on photos, videos, and tape scenes.
+CREATE TABLE IF NOT EXISTS comments (
+	id         INTEGER PRIMARY KEY,
+	media_id   INTEGER REFERENCES media(id) ON DELETE CASCADE,
+	chapter_id INTEGER REFERENCES chapters(id) ON DELETE CASCADE,
+	user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+	body       TEXT NOT NULL,
+	created_at TEXT NOT NULL DEFAULT (datetime('now')),
+	CHECK ((media_id IS NOT NULL) != (chapter_id IS NOT NULL))
+);
+CREATE INDEX IF NOT EXISTS comments_media ON comments(media_id);
+CREATE INDEX IF NOT EXISTS comments_chapter ON comments(chapter_id);
+
+-- Favourites (♥) per family member on photos, videos, and tape scenes.
+CREATE TABLE IF NOT EXISTS media_favourites (
+	media_id   INTEGER NOT NULL REFERENCES media(id) ON DELETE CASCADE,
+	user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+	created_at TEXT NOT NULL DEFAULT (datetime('now')),
+	PRIMARY KEY (media_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS media_favourites_user ON media_favourites(user_id);
+
+CREATE TABLE IF NOT EXISTS chapter_favourites (
+	chapter_id INTEGER NOT NULL REFERENCES chapters(id) ON DELETE CASCADE,
+	user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+	created_at TEXT NOT NULL DEFAULT (datetime('now')),
+	PRIMARY KEY (chapter_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS chapter_favourites_user ON chapter_favourites(user_id);

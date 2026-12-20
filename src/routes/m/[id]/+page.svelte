@@ -2,7 +2,9 @@
 	import { goto } from '$app/navigation';
 	import { occasionBySlug } from '#lib/occasions.ts';
 	import { formatTakenAt, stamp } from '#lib/format.ts';
+	import Comments from '#lib/components/Comments.svelte';
 	import EditDetails from '#lib/components/EditDetails.svelte';
+	import FavouriteButton from '#lib/components/FavouriteButton.svelte';
 	import People from '#lib/components/People.svelte';
 	import type { PageProps } from './$types';
 
@@ -79,6 +81,7 @@
 			{#if item.uploader}<span>Added by {item.uploader}</span>{/if}
 			{#if item.editor}<span>Details by {item.editor}</span>{/if}
 			<div class="mt-3 flex flex-wrap gap-2 md:justify-end">
+				{#key item.id}<FavouriteButton info={data.favourite} media={item.id} />{/key}
 				{#if !showEditor}<button class="btn-ghost h-11! sm:h-9!" onclick={() => (editing = true)}>✎ Edit details</button>{/if}
 				<a href="/files/{item.id}/original" class="btn-ghost h-11! sm:h-9!">Download</a>
 				{#if data.canDelete}
@@ -98,3 +101,7 @@
 		{/key}
 	</div>
 {/if}
+
+{#key item.id}
+	<Comments initial={data.comments} media={item.id} currentUserId={data.user!.id} isAdmin={!!data.user?.is_admin} />
+{/key}

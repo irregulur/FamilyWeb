@@ -6,6 +6,7 @@ import { occasionBySlug } from '#lib/occasions.ts';
 import { db, MEDIA_DIR } from '#lib/server/db.ts';
 import { mediaById, mediaForYear, neighbours, nextUndated, undatedMedia } from '#lib/server/media.ts';
 import { peopleIn } from '#lib/server/people.ts';
+import { commentsOn, favouriteInfo } from '#lib/server/social.ts';
 import type { User } from '#lib/server/auth.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -14,7 +15,14 @@ const canDelete = (user: User | null, uploadedBy: number | null) => !!user && (!
 export const load: PageServerLoad = ({ params, locals }) => {
 	const item = mediaById(Number(params.id));
 	if (!item || item.status !== 'ready') error(404);
-	return { item, ...neighbours(item), people: peopleIn('media', item.id), canDelete: canDelete(locals.user, item.uploaded_by) };
+	return {
+		item,
+		...neighbours(item),
+		people: peopleIn('media', item.id),
+		comments: commentsOn('media', item.id),
+		favourite: favouriteInfo('media', item.id, locals.user!.id),
+		canDelete: canDelete(locals.user, item.uploaded_by)
+	};
 };
 
 export const actions: Actions = {

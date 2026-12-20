@@ -93,6 +93,16 @@ export function openInvite(code: string) {
 		.get(code, Date.now()) as { code: string; note: string | null } | undefined;
 }
 
+export function openInvites() {
+	return db
+		.prepare('SELECT code, note, expires_at FROM invites WHERE used_by IS NULL AND expires_at > ? ORDER BY expires_at DESC')
+		.all(Date.now()) as { code: string; note: string | null; expires_at: number }[];
+}
+
+export function revokeInvite(code: string) {
+	db.prepare('DELETE FROM invites WHERE code = ? AND used_by IS NULL').run(code);
+}
+
 export function useInvite(code: string, userId: number) {
 	db.prepare('UPDATE invites SET used_by = ? WHERE code = ?').run(userId, code);
 }

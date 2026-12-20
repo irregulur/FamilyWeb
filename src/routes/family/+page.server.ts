@@ -1,11 +1,14 @@
 import { error } from '@sveltejs/kit';
-import { createInvite } from '#lib/server/auth.ts';
+import QRCode from 'qrcode';
+import { createInvite, openInvites, revokeInvite } from '#lib/server/auth.ts';
 import { db } from '#lib/server/db.ts';
 import { addDemo, addingDemo, removeDemo } from '#lib/server/demo.ts';
-import { DEFAULTS, getSettings, saveSettings } from '#lib/server/settings.ts';
+import { DEFAULTS, getSettings, saveSettings, siteName } from '#lib/server/settings.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = ({ locals }) => {
+const makeQr = (url: string) => QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#1f1b17', light: '#ffffff' } });
+
+export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.user?.is_admin) error(403, 'Only the archive owner can manage family members.');
 	const members = db
 		.prepare(
@@ -13,7 +16,14 @@ export const load: PageServerLoad = ({ locals }) => {
 			 FROM users u LEFT JOIN media m ON m.uploaded_by = u.id GROUP BY u.id ORDER BY u.created_at`
 		)
 		.all() as { name: string; email: string; is_admin: number; uploads: number }[];
-	return { members, addingSamples: addingDemo(), settings: getSettings(), defaults: DEFAULTS };
+	const settings = getSettings();
+	const invites = await Promise.all(
+		openInvites().map(async (inv) => {
+			const link = `${url.origin}/invite/${inv.code}`;
+			return { ...inv, link, qr: await makeQr(link) };
+		})
+	);
+	return { members, invites, addingSamples: addingDemo(), settings, siteName: siteName(settings), defaults: DEFAULTS };
 };
 
 export const actions: Actions = {
@@ -21,7 +31,14 @@ export const actions: Actions = {
 		if (!locals.user?.is_admin) error(403);
 		const note = String((await request.formData()).get('note') ?? '').trim();
 		const code = createInvite(note, locals.user.id);
-		return { link: `${url.origin}/invite/${code}`, note };
+		const link = `${url.origin}/invite/${code}`;
+		return { code, link, note, qr: await makeQr(link) };
+	},
+	revokeInvite: async ({ request, locals }) => {
+		if (!locals.user?.is_admin) error(403);
+		const code = String((await request.formData()).get('code') ?? '').trim();
+		if (code) revokeInvite(code);
+		return { revoked: true };
 	},
 	frontPage: async ({ request, locals }) => {
 		if (!locals.user?.is_admin) error(403);

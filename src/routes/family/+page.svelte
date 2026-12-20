@@ -1,12 +1,34 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
-	let copied = $state(false);
+	let copiedCode = $state('');
+	let printCode = $state<string | null>(null);
+
+	function copy(code: string, link: string) {
+		navigator.clipboard.writeText(link).then(() => {
+			copiedCode = code;
+			setTimeout(() => {
+				if (copiedCode === code) copiedCode = '';
+			}, 2500);
+		});
+	}
+
+	async function printCards(code: string | null) {
+		printCode = code;
+		await tick();
+		window.print();
+	}
+
+	const cardsToPrint = $derived(
+		printCode ? data.invites.filter((i) => i.code === printCode) : data.invites
+	);
 </script>
 
 <svelte:head><title>The family</title></svelte:head>
 
+<div class="no-print">
 <section class="pt-12 pb-10 md:pt-16">
 	<p class="eyebrow">Members & settings</p>
 	<h1 class="mt-3 text-5xl leading-[1.05] md:text-6xl">The family</h1>
@@ -16,19 +38,31 @@
 <section class="grid gap-6 md:grid-cols-2">
 	<div class="card">
 		<h2 class="text-3xl">Invite someone</h2>
-		<p class="mt-1 text-sm text-muted">Makes a one-time link (valid 30 days). Send it by text or email — they pick their own password.</p>
+		<p class="mt-1 text-sm text-muted">Makes a one-time link &amp; printable QR gift card (valid 30 days). They scan it or tap the link to pick their own password.</p>
 		<form method="POST" action="?/invite" class="mt-5 flex gap-2">
-			<input class="field" name="note" placeholder="Who is it for? e.g. Grandma" />
+			<input class="field" name="note" placeholder="Who is it for? e.g. Mom & Dad" />
 			<button class="btn shrink-0">Create link</button>
 		</form>
 
-		{#if form?.link}
-			<div class="mt-4 rounded-lg border border-line bg-surface-2 p-4">
-				<p class="text-sm text-muted">Link{form.note ? ` for ${form.note}` : ''}:</p>
-				<p class="mt-1 font-mono text-sm break-all">{form.link}</p>
-				<button class="link mt-3 text-sm" onclick={() => navigator.clipboard.writeText(form.link).then(() => (copied = true))}>
-					{copied ? 'Copied!' : 'Copy link'}
-				</button>
+		{#if form?.link && form?.code}
+			<div class="mt-5 rounded-xl border border-line bg-surface-2 p-4">
+				<div class="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+					<div class="h-32 w-32 shrink-0 overflow-hidden rounded-lg border border-line bg-white p-2 shadow-xs [&>svg]:h-full [&>svg]:w-full">
+						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+						{@html form.qr}
+					</div>
+					<div class="min-w-0 flex-1 text-center sm:text-left">
+						<p class="eyebrow">Ready to gift</p>
+						<p class="mt-1 font-serif text-xl">{form.note ? `For ${form.note}` : 'Personal invite'}</p>
+						<p class="mt-1 font-mono text-xs break-all text-muted">{form.link}</p>
+						<div class="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
+							<button type="button" class="btn h-9! px-4! text-xs!" onclick={() => printCards(form.code!)}>⎙ Print gift card</button>
+							<button type="button" class="btn-ghost h-9! px-4! text-xs!" onclick={() => copy(form.code!, form.link!)}>
+								{copiedCode === form.code ? 'Copied!' : 'Copy link'}
+							</button>
+						</div>
+					</div>
+				</div>
 			</div>
 		{/if}
 	</div>
@@ -48,6 +82,46 @@
 		</ul>
 	</div>
 </section>
+
+{#if data.invites.length}
+	<section class="card mt-6">
+		<div class="flex flex-wrap items-end justify-between gap-4">
+			<div>
+				<h2 class="text-3xl">Pending invite cards</h2>
+				<p class="mt-1 text-sm text-muted">Each QR code works once. Print one card or print the whole sheet to tuck into Christmas cards.</p>
+			</div>
+			{#if data.invites.length > 1}
+				<button type="button" class="btn h-10! px-4!" onclick={() => printCards(null)}>⎙ Print all {data.invites.length} cards</button>
+			{/if}
+		</div>
+		<ul class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			{#each data.invites as inv (inv.code)}
+				<li class="flex flex-col justify-between rounded-xl border border-line bg-bg p-4">
+					<div class="flex items-center gap-3.5">
+						<div class="h-20 w-20 shrink-0 overflow-hidden rounded-md border border-line bg-white p-1.5 [&>svg]:h-full [&>svg]:w-full">
+							<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+							{@html inv.qr}
+						</div>
+						<div class="min-w-0 flex-1">
+							<p class="truncate font-serif text-xl leading-tight">{inv.note ? `For ${inv.note}` : 'Open invite'}</p>
+							<p class="mt-1 truncate font-mono text-[11px] text-muted">{inv.link.replace(/^https?:\/\//, '')}</p>
+						</div>
+					</div>
+					<div class="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+						<button type="button" class="btn-ghost h-8! px-3! text-xs!" onclick={() => printCards(inv.code)}>⎙ Print</button>
+						<button type="button" class="btn-ghost h-8! px-3! text-xs!" onclick={() => copy(inv.code, inv.link)}>
+							{copiedCode === inv.code ? 'Copied!' : 'Copy'}
+						</button>
+						<form method="POST" action="?/revokeInvite" class="ml-auto">
+							<input type="hidden" name="code" value={inv.code} />
+							<button class="text-xs text-muted hover:text-red-700">Remove</button>
+						</form>
+					</div>
+				</li>
+			{/each}
+		</ul>
+	</section>
+{/if}
 
 <!-- The words on the front page -->
 <section id="front-page" class="card mt-6 scroll-mt-24">
@@ -140,3 +214,132 @@
 		<p class="mt-3 text-sm text-muted">Started! They appear on the <a href="/" class="link">timeline</a> over the next minute or two.</p>
 	{/if}
 </section>
+</div>
+
+<!-- Print-only keepsake gift cards (styled like a cassette label to slip into a Christmas card) -->
+<section class="print-only">
+	<div class="print-grid">
+		{#each cardsToPrint as inv (inv.code)}
+			<article class="gift-card">
+				<div class="gift-card-top">
+					<span class="gift-dot"></span>
+					<span class="gift-site">{data.siteName}</span>
+					<span class="gift-tape">PLAY ▶</span>
+				</div>
+				<div class="gift-card-body">
+					<div class="gift-qr">
+						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+						{@html inv.qr}
+					</div>
+					<div class="gift-text">
+						<p class="gift-for">{inv.note ? `For ${inv.note}` : 'Your personal invite'}</p>
+						<p class="gift-title">Our family photos &amp; home videos — all in one private place.</p>
+						<p class="gift-how">Point your phone’s camera at this code to open the archive and set up your account.</p>
+					</div>
+				</div>
+				<p class="gift-url">{inv.link}</p>
+			</article>
+		{/each}
+	</div>
+</section>
+
+<style>
+	.print-only {
+		display: none;
+	}
+	@media print {
+		.print-only {
+			display: block;
+		}
+		.print-grid {
+			display: grid;
+			grid-template-columns: repeat(2, 1fr);
+			gap: 16px;
+		}
+		.gift-card {
+			break-inside: avoid;
+			border: 1.5px dashed #b9ad9b;
+			border-radius: 10px;
+			padding: 16px;
+			background: #fffdf8;
+			color: #1f1b17;
+		}
+		.gift-card-top {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			border-bottom: 1px solid #e2dacd;
+			padding-bottom: 8px;
+			margin-bottom: 12px;
+		}
+		.gift-dot {
+			width: 8px;
+			height: 8px;
+			border-radius: 999px;
+			background: #d23a2a;
+			-webkit-print-color-adjust: exact;
+			print-color-adjust: exact;
+		}
+		.gift-site {
+			font-family: Georgia, serif;
+			font-size: 16px;
+		}
+		.gift-tape {
+			margin-left: auto;
+			font-family: 'Courier Prime', monospace;
+			font-size: 10px;
+			font-weight: 700;
+			letter-spacing: 0.1em;
+			color: #9a7030;
+		}
+		.gift-card-body {
+			display: flex;
+			align-items: center;
+			gap: 14px;
+		}
+		.gift-qr {
+			width: 112px;
+			height: 112px;
+			flex-shrink: 0;
+			background: #fff;
+			padding: 4px;
+			border: 1px solid #e2dacd;
+			border-radius: 6px;
+		}
+		.gift-qr :global(svg) {
+			width: 100%;
+			height: 100%;
+			display: block;
+		}
+		.gift-for {
+			font-family: 'Courier Prime', monospace;
+			font-size: 11px;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.08em;
+			color: #7a1f2b;
+			margin-bottom: 4px;
+		}
+		.gift-title {
+			font-family: Georgia, serif;
+			font-size: 14px;
+			line-height: 1.25;
+			font-style: italic;
+			margin-bottom: 6px;
+		}
+		.gift-how {
+			font-size: 11px;
+			line-height: 1.35;
+			color: #5a5249;
+		}
+		.gift-url {
+			margin-top: 10px;
+			padding-top: 8px;
+			border-top: 1px solid #e2dacd;
+			font-family: 'Courier Prime', monospace;
+			font-size: 9px;
+			color: #71695f;
+			word-break: break-all;
+		}
+	}
+</style>

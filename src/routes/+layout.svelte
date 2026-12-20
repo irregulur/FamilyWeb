@@ -11,6 +11,7 @@
 		{ href: '/', name: 'Timeline' },
 		{ href: '/tapes', name: 'Tapes' },
 		{ href: '/people', name: 'People' },
+		{ href: '/favourites', name: 'Favourites' },
 		{ href: '/#occasions', name: 'Occasions' },
 		...(data.user?.is_admin ? [{ href: '/family', name: 'Family' }] : [])
 	]);
@@ -24,14 +25,14 @@
 </svelte:head>
 
 {#if data.samples}
-	<p class="border-b border-line bg-surface-2 px-6 py-2 text-center text-xs text-muted">
+	<p class="no-print border-b border-line bg-surface-2 px-6 py-2 text-center text-xs text-muted">
 		You're looking at {data.samples} sample photos and videos, not real family ones.
 		{#if data.user?.is_admin}<a href="/family#samples" class="text-ink underline underline-offset-2">Remove them</a> when you're ready.{/if}
 	</p>
 {/if}
 
 {#if data.user}
-	<header class="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-md">
+	<header class="no-print sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-md">
 		<div class="mx-auto flex h-16 max-w-6xl items-center gap-3 px-5 md:h-[68px] md:gap-8 md:px-7">
 			<a href="/" class="flex min-w-0 items-center gap-2.5 font-serif text-[20px] leading-none whitespace-nowrap md:text-[24px]">
 				<span class="h-[7px] w-[7px] shrink-0 rounded-full bg-[#d23a2a]" aria-hidden="true"></span>
@@ -66,7 +67,7 @@
 </main>
 
 {#if data.user}
-	<footer class="mx-auto max-w-6xl px-5 md:px-7">
+	<footer class="no-print mx-auto max-w-6xl px-5 md:px-7">
 		<div class="flex flex-col justify-between gap-1 border-t border-line pt-7 pb-11 text-[13px] text-muted sm:flex-row">
 			<span>{data.siteName} · private to the family</span>
 			<span class="mono">Be kind, rewind</span>

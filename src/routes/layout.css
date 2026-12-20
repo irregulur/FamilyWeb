@@ -164,3 +164,13 @@
 		@apply text-sm text-pine;
 	}
 }
+
+@media print {
+	body {
+		background: #fff !important;
+		color: #1f1b17 !important;
+	}
+	.no-print {
+		display: none !important;
+	}
+}
