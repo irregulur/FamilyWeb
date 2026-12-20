@@ -12,6 +12,7 @@
 		{ href: '/tapes', name: 'Tapes' },
 		{ href: '/people', name: 'People' },
 		{ href: '/favourites', name: 'Favourites' },
+		{ href: '/search', name: 'Search' },
 		{ href: '/#occasions', name: 'Occasions' },
 		...(data.user?.is_admin ? [{ href: '/family', name: 'Family' }] : [])
 	]);

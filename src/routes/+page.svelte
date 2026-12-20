@@ -1,5 +1,8 @@
 <script lang="ts">
 	import Cassette from '#lib/components/Cassette.svelte';
+	import MediaGrid from '#lib/components/MediaGrid.svelte';
+	import SceneGrid from '#lib/components/SceneGrid.svelte';
+	import Slideshow from '#lib/components/Slideshow.svelte';
 	import { OCCASIONS, occasionBySlug } from '#lib/occasions.ts';
 	import { count, dots, formatDuration, stamp, tapeSpan } from '#lib/format.ts';
 	import type { PageProps } from './$types';
@@ -49,6 +52,7 @@
 			count(data.christmases, 'Christmas', 'Christmases')
 		)
 	);
+	const hasOnThisDay = $derived(data.onThisDay.items.length > 0 || data.onThisDay.scenes.length > 0);
 </script>
 
 <!-- Bookplate cover: title, actions, and both dedication notes front-and-center -->
@@ -110,6 +114,23 @@
 		</div>
 		<span class="btn-ghost h-10! shrink-0 px-4! max-sm:w-full">Open →</span>
 	</a>
+{/if}
+
+<!-- On This Day in past years -->
+{#if hasOnThisDay}
+	<section class="mt-10 rounded-2xl border border-line bg-surface p-5 shadow-soft md:p-7">
+		<div class="mb-5 flex flex-wrap items-end justify-between gap-4">
+			<div>
+				<p class="eyebrow mb-1">On this day</p>
+				<h2 class="text-3xl md:text-[36px]">{data.todayLabel}, in past years</h2>
+			</div>
+			<Slideshow title="On {data.todayLabel}" items={data.onThisDay.items} scenes={data.onThisDay.scenes} />
+		</div>
+		<div class="space-y-6">
+			{#if data.onThisDay.scenes.length}<SceneGrid scenes={data.onThisDay.scenes} />{/if}
+			{#if data.onThisDay.items.length}<MediaGrid items={data.onThisDay.items} />{/if}
+		</div>
+	</section>
 {/if}
 
 <!-- Visual Chapter Grid -->

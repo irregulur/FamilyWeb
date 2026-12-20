@@ -1,6 +1,7 @@
 <script lang="ts">
 	import MediaGrid from '#lib/components/MediaGrid.svelte';
 	import SceneGrid from '#lib/components/SceneGrid.svelte';
+	import Slideshow from '#lib/components/Slideshow.svelte';
 	import { count } from '#lib/format.ts';
 	import type { PageProps } from './$types';
 
@@ -20,7 +21,9 @@
 			Photos, videos and tape scenes someone in the family tapped <b>♥ Favourite</b> on.
 		</p>
 	</div>
-	<div class="flex gap-1 rounded-full border border-line p-1">
+	<div class="flex flex-wrap items-center gap-3">
+		<Slideshow title={tab === 'family' ? 'Family favourites' : 'Your favourites'} items={shown.items} scenes={shown.scenes} />
+		<div class="flex gap-1 rounded-full border border-line p-1">
 		<button
 			type="button"
 			onclick={() => (tab = 'family')}
@@ -35,6 +38,7 @@
 		>
 			Yours ({data.mine.items.length + data.mine.scenes.length})
 		</button>
+		</div>
 	</div>
 </section>
 

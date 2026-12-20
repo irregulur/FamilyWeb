@@ -1,5 +1,5 @@
 import { db } from './db.ts';
-import { sceneYears } from './tapes.ts';
+import { scenesWhere, sceneYears } from './tapes.ts';
 
 export type MediaItem = {
 	id: number;
@@ -175,6 +175,17 @@ export function christmasCount() {
 			)
 			.get() as { n: number }
 	).n;
+}
+
+/** Photos, videos, and tape scenes from this exact month & day ('MM-DD') in past years. */
+export function onThisDay(monthDay: string) {
+	const pattern = `%-${monthDay}`;
+	return {
+		items: db
+			.prepare(`SELECT ${COLS} FROM media WHERE ${READY} AND taken_at LIKE ? ORDER BY taken_at, id`)
+			.all(pattern) as MediaItem[],
+		scenes: scenesWhere('taken_at LIKE ?', pattern)
+	};
 }
 
 /** Somewhere to go for "Play a memory": a home video or a scene on a tape, else any photo. */

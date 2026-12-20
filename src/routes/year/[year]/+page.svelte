@@ -1,15 +1,18 @@
 <script lang="ts">
 	import { count, dots } from '#lib/format.ts';
+	import { BILLBOARD_TOP_SONGS } from '#lib/yearbook.ts';
 	import MediaGrid from '#lib/components/MediaGrid.svelte';
 	import SceneGrid from '#lib/components/SceneGrid.svelte';
+	import Slideshow from '#lib/components/Slideshow.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	const songs = $derived(BILLBOARD_TOP_SONGS[data.year] ?? []);
 </script>
 
 <svelte:head><title>{data.year}</title></svelte:head>
 
-<section class="flex flex-wrap items-end justify-between gap-6 pt-12 pb-10 md:pt-16">
+<section class="flex flex-wrap items-end justify-between gap-6 pt-12 pb-8 md:pt-16">
 	<div>
 		<p class="eyebrow">The year</p>
 		<h1 class="mt-2 text-[80px] leading-[0.9] md:text-[112px]">{data.year}</h1>
@@ -17,11 +20,29 @@
 			{dots(count(data.items.length, 'memory', 'memories'), count(data.scenes.length, 'scene on tape', 'scenes on tape'))}
 		</p>
 	</div>
-	<nav class="flex gap-2 font-mono text-sm">
+	<nav class="flex flex-wrap items-center gap-2 font-mono text-sm">
+		<Slideshow title="Year {data.year}" items={data.items} scenes={data.scenes} />
 		{#if data.prev}<a href="/year/{data.prev}" class="btn-ghost h-10!">← {data.prev}</a>{/if}
 		{#if data.next}<a href="/year/{data.next}" class="btn-ghost h-10!">{data.next} →</a>{/if}
 	</nav>
 </section>
+
+{#if songs.length}
+	<section class="mb-8 rounded-xl border border-line bg-surface px-5 py-4 shadow-soft">
+		<p class="eyebrow">♪ On the radio in {data.year} · Billboard Hot 100</p>
+		<ol class="mt-2.5 grid gap-2 sm:grid-cols-3 sm:gap-4">
+			{#each songs as song, i (song.title)}
+				<li class="flex items-baseline gap-2 text-sm">
+					<span class="font-mono text-xs font-bold text-gold">#{i + 1}</span>
+					<span class="min-w-0">
+						<span class="font-serif text-base italic">{song.title}</span>
+						<span class="block text-xs text-muted">{song.artist}</span>
+					</span>
+				</li>
+			{/each}
+		</ol>
+	</section>
+{/if}
 
 {#if data.scenes.length}
 	<section class="border-t border-line py-8">

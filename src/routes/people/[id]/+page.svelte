@@ -3,6 +3,7 @@
 	import { count, dots } from '#lib/format.ts';
 	import MediaGrid from '#lib/components/MediaGrid.svelte';
 	import SceneGrid from '#lib/components/SceneGrid.svelte';
+	import Slideshow from '#lib/components/Slideshow.svelte';
 	import { page } from '$app/state';
 	import type { PageProps } from './$types';
 
@@ -14,13 +15,16 @@
 
 <div class="pt-8"><a href="/people" class="text-sm text-muted hover:text-ink">← People</a></div>
 
-<section class="pt-6 pb-10">
-	<p class="eyebrow">Memories with</p>
-	<h1 class="mt-3 text-5xl leading-[1.05] md:text-6xl">{data.person.name}</h1>
-	<p class="mt-4 text-muted">
-		{dots(count(data.items.length, 'photo or video', 'photos and videos'), count(data.scenes.length, 'scene on tape', 'scenes on tape')) ||
-			'Not tagged in anything yet.'}
-	</p>
+<section class="flex flex-wrap items-end justify-between gap-6 pt-6 pb-10">
+	<div>
+		<p class="eyebrow">Memories with</p>
+		<h1 class="mt-3 text-5xl leading-[1.05] md:text-6xl">{data.person.name}</h1>
+		<p class="mt-4 text-muted">
+			{dots(count(data.items.length, 'photo or video', 'photos and videos'), count(data.scenes.length, 'scene on tape', 'scenes on tape')) ||
+				'Not tagged in anything yet.'}
+		</p>
+	</div>
+	<Slideshow title={data.person.name} items={data.items} scenes={data.scenes} />
 </section>
 
 {#if data.scenes.length}

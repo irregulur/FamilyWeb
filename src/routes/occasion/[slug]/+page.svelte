@@ -2,17 +2,23 @@
 	import { count, dots } from '#lib/format.ts';
 	import MediaGrid from '#lib/components/MediaGrid.svelte';
 	import SceneGrid from '#lib/components/SceneGrid.svelte';
+	import Slideshow from '#lib/components/Slideshow.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	const allItems = $derived(data.byYear.flatMap((g) => g.items));
+	const allScenes = $derived(data.byYear.flatMap((g) => g.scenes));
 </script>
 
 <svelte:head><title>{data.occasion.name}</title></svelte:head>
 
-<section class="pt-12 pb-10 md:pt-16">
-	<p class="eyebrow flex items-center gap-2"><span class="h-2 w-2 rounded-full" style:background={data.occasion.color}></span> The days we celebrated</p>
-	<h1 class="mt-3 text-5xl leading-[1.05] md:text-6xl">{data.occasion.name}</h1>
-	<p class="mt-4 text-muted">{dots(count(data.count, 'memory', 'memories'), count(data.scenes, 'scene on tape', 'scenes on tape'))}, through the years</p>
+<section class="flex flex-wrap items-end justify-between gap-6 pt-12 pb-10 md:pt-16">
+	<div>
+		<p class="eyebrow flex items-center gap-2"><span class="h-2 w-2 rounded-full" style:background={data.occasion.color}></span> The days we celebrated</p>
+		<h1 class="mt-3 text-5xl leading-[1.05] md:text-6xl">{data.occasion.name}</h1>
+		<p class="mt-4 text-muted">{dots(count(data.count, 'memory', 'memories'), count(data.scenes, 'scene on tape', 'scenes on tape'))}, through the years</p>
+	</div>
+	<Slideshow title={data.occasion.name} items={allItems} scenes={allScenes} />
 </section>
 
 {#each data.byYear as group (group.year)}
