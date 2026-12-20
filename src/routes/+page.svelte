@@ -219,7 +219,7 @@
 			{#each decadeChapters as c (c.decade)}
 				<a
 					href={c.href}
-					class="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-soft transition hover:-translate-y-0.5 hover:border-gold/60"
+					class="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-soft transition hover:-translate-y-0.5 hover:border-gold/60 max-sm:last:odd:col-span-2"
 				>
 					<div class="tile aspect-[4/3] rounded-none! {c.cover?.scene ? 'scanlines' : ''}">
 						{#if c.cover}
@@ -240,7 +240,7 @@
 				{@const xmas = data.occasions.christmas}
 				<a
 					href="/occasion/christmas"
-					class="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-soft transition hover:-translate-y-0.5 hover:border-gold/60"
+					class="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-soft transition hover:-translate-y-0.5 hover:border-gold/60 max-sm:last:odd:col-span-2"
 				>
 					<div class="tile aspect-[4/3] rounded-none!">
 						{#if xmas.cover}<img src="/files/{xmas.cover}/thumb.webp" alt="" loading="lazy" />{/if}
@@ -253,30 +253,28 @@
 					</div>
 				</a>
 			{/if}
+		</div>
 
-			{#if data.tapes.length}
-				<a
-					href="/tapes"
-					class="group flex flex-col justify-between overflow-hidden rounded-xl border border-line bg-surface p-3.5 shadow-soft transition hover:-translate-y-0.5 hover:border-gold/60 md:p-4"
-				>
-					<div class="mx-auto w-full max-w-[190px] py-2 transition duration-500 group-hover:-rotate-1">
-						<Cassette tape={data.tapes[0]} subtitle={data.tapes[0].first_year ? String(data.tapes[0].first_year) : ''} />
-					</div>
-					<div class="mt-2">
-						<h3 class="font-serif text-xl leading-tight group-hover:text-gold md:text-2xl">The Tape Shelf</h3>
-						<p class="mt-1 text-xs text-muted md:text-sm">{data.digitized} of {count(data.tapes.length, 'tape')} digitized</p>
-					</div>
-				</a>
-			{/if}
-
+		<!-- Balanced 2-up shortcuts for Favourites & People -->
+		<div class="mt-3 grid grid-cols-2 gap-3 md:mt-5 md:gap-5">
 			<a
 				href="/favourites"
-				class="group flex flex-col justify-between rounded-xl border border-line bg-surface p-4 shadow-soft transition hover:-translate-y-0.5 hover:border-gold/60 md:p-5"
+				class="group flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-4 shadow-soft transition hover:-translate-y-0.5 hover:border-gold/60 md:px-5"
 			>
-				<span class="font-serif text-3xl text-accent" aria-hidden="true">♥</span>
-				<div class="mt-6">
-					<h3 class="font-serif text-xl leading-tight group-hover:text-gold md:text-2xl">Favourites</h3>
-					<p class="mt-1 text-xs text-muted md:text-sm">The family’s most-loved photos &amp; scenes</p>
+				<span class="font-serif text-2xl text-accent" aria-hidden="true">♥</span>
+				<div class="min-w-0">
+					<h3 class="font-serif text-lg leading-tight group-hover:text-gold md:text-xl">Favourites</h3>
+					<p class="mt-0.5 truncate text-xs text-muted md:text-sm">Most-loved memories</p>
+				</div>
+			</a>
+			<a
+				href="/people"
+				class="group flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-4 shadow-soft transition hover:-translate-y-0.5 hover:border-gold/60 md:px-5"
+			>
+				<span class="font-serif text-2xl text-gold" aria-hidden="true">☺</span>
+				<div class="min-w-0">
+					<h3 class="font-serif text-lg leading-tight group-hover:text-gold md:text-xl">People</h3>
+					<p class="mt-0.5 truncate text-xs text-muted md:text-sm">Browse by family member</p>
 				</div>
 			</a>
 		</div>
