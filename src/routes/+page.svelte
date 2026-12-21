@@ -100,7 +100,7 @@
 				<a href="/upload" class="btn">＋ Add the first memories</a>
 				<a href="/tapes" class="btn-ghost">Start the tape shelf</a>
 			{:else}
-				<a href="/random" class="btn" data-sveltekit-preload-data="off">▶&nbsp; Play a memory</a>
+				<a href="/random" class="btn" data-sveltekit-preload-data="off">▶&nbsp; Random memory</a>
 				<Slideshow
 					title="Christmas"
 					items={data.christmasMedia.items}
@@ -108,7 +108,6 @@
 					label="🎄 Christmas slideshow"
 					buttonClass="btn"
 				/>
-				<a href="/tapes" class="btn-ghost">The tape shelf</a>
 			{/if}
 		</div>
 

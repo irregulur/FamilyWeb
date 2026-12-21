@@ -122,11 +122,8 @@
 			<img src="/tapes/{tape.id}/scan/sticker?v={tape.sticker_scan}" alt="Label: {tape.name}" class="h-full w-full object-cover" loading="lazy" />
 		{:else}
 			<div class="h-[13%] w-full" style:background-color={bandColor(tape.id)}></div>
-			<div class="ruled flex h-[87%] flex-col justify-center px-[5%] font-serif leading-[1.05] italic" style:color={inkColor(tape.id)}>
-				<div style:rotate="{(((tape.id * 7) % 5) - 2) * 0.5}deg">
-					<p class="{subtitle ? 'line-clamp-1' : 'line-clamp-2'} text-[7.5cqw]">{tape.name}</p>
-					{#if subtitle}<p class="truncate text-[5cqw] opacity-75">{subtitle}</p>{/if}
-				</div>
+			<div class="ruled flex h-[87%] items-center justify-center px-[5%] text-center font-serif leading-none italic" style:color={inkColor(tape.id)}>
+				<p class="truncate text-[13cqw]" style:rotate="{(((tape.id * 7) % 5) - 2) * 0.5}deg">{subtitle || tape.name}</p>
 			</div>
 		{/if}
 	</div>
