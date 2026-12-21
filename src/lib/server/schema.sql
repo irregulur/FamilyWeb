@@ -131,3 +131,9 @@ CREATE TABLE IF NOT EXISTS chapter_favourites (
 	PRIMARY KEY (chapter_id, user_id)
 );
 CREATE INDEX IF NOT EXISTS chapter_favourites_user ON chapter_favourites(user_id);
+
+-- Shared view counts across all family members for each memory on tape.
+CREATE TABLE IF NOT EXISTS chapter_views (
+	chapter_id INTEGER PRIMARY KEY REFERENCES chapters(id) ON DELETE CASCADE,
+	views      INTEGER NOT NULL DEFAULT 0
+);

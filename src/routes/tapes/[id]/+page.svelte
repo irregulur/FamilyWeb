@@ -32,11 +32,23 @@
 		data.chapters.filter((c) => c.start != null && c.start <= now + 0.5).sort((a, b) => b.start! - a.start!)[0]?.id
 	);
 
-	function play(start: number | null) {
-		if (!video || start == null) return;
-		video.currentTime = start;
+	let extraViews = $state<Record<number, number>>({});
+
+	function play(c: { id: number; start: number | null }) {
+		if (!video || c.start == null) return;
+		video.currentTime = c.start;
 		video.play();
 		if (innerWidth < 1024) video.scrollIntoView({ behavior: 'smooth', block: 'center' });
+		fetch('/api/views', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ chapter: c.id })
+		})
+			.then((r) => (r.ok ? r.json() : null))
+			.then((res) => {
+				if (res?.views != null) extraViews = { ...extraViews, [c.id]: res.views };
+			})
+			.catch(() => {});
 	}
 
 	// Links from the timeline say where to start: /tapes/3?t=754
@@ -117,7 +129,7 @@
 						<button
 							class="group flex min-w-0 flex-1 items-start gap-3.5 px-4 py-3 text-left transition sm:px-5 {playing === c.id ? 'bg-surface-2' : canPlay ? 'hover:bg-surface-2' : 'cursor-default'}"
 							disabled={!canPlay}
-							onclick={() => play(c.start)}
+							onclick={() => play(c)}
 						>
 							{#if canPlay && tape.media_id != null}
 								<span class="aspect-[4/3] w-20 shrink-0 overflow-hidden rounded bg-surface-2 sm:w-24">
@@ -138,8 +150,12 @@
 								{#if c.taken_at}
 									<span class="mt-1 block text-xs text-muted">{formatTakenAt(c.taken_at)}</span>
 								{/if}
-								{#if occasion}
-									<span class="mt-0.5 block text-xs text-gold">{occasion.name}</span>
+								{#if occasion || (extraViews[c.id] ?? c.views) > 0}
+									<span class="mt-0.5 block text-xs text-muted">
+										{#if occasion}<span class="text-gold">{occasion.name}</span>{/if}
+										{#if occasion && (extraViews[c.id] ?? c.views) > 0} · {/if}
+										{#if (extraViews[c.id] ?? c.views) > 0}{count(extraViews[c.id] ?? c.views, 'view')}{/if}
+									</span>
 								{/if}
 							</span>
 						</button>

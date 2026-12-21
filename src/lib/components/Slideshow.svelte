@@ -19,6 +19,7 @@
 		| {
 				key: string;
 				kind: 'scene';
+				chapterId: number;
 				baseSrc: string;
 				poster: string;
 				title: string;
@@ -35,6 +36,7 @@
 				.map((s) => ({
 					key: `s-${s.id}`,
 					kind: 'scene' as const,
+					chapterId: s.id,
 					baseSrc: `/files/${s.media_id}/video.mp4?v=${s.version ?? 0}`,
 					poster: s.thumb,
 					title: s.title,
@@ -252,6 +254,13 @@
 	$effect(() => {
 		if (!open || !current || !video) return;
 		loadCurrentVideo(current);
+		if (current.kind === 'scene') {
+			fetch('/api/views', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ chapter: current.chapterId })
+			}).catch(() => {});
+		}
 	});
 
 	// Auto-advance photos after 6 seconds

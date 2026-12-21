@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatDuration, formatTakenAt } from '#lib/format.ts';
+	import { count, dots, formatDuration, formatTakenAt } from '#lib/format.ts';
 	import type { Scene } from '#lib/server/tapes.ts';
 
 	let { scenes }: { scenes: Scene[] } = $props();
@@ -14,7 +14,7 @@
 				<span class="osd top-2 left-2.5 z-[1]">▶ {(s.start != null && s.end_at != null && formatDuration(s.end_at - s.start)) || 'PLAY'}</span>
 			</div>
 			<p class="mt-2 font-serif text-lg leading-snug italic">{s.title}</p>
-			<p class="mt-0.5 text-xs text-muted">{dateStr || s.tape_name}</p>
+			<p class="mt-0.5 text-xs text-muted">{dots(dateStr || s.tape_name, count(s.views, 'view'))}</p>
 		</a>
 	{/each}
 </div>

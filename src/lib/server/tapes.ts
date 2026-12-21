@@ -32,6 +32,7 @@ export type Chapter = {
 	ends: number | null; // where it stops; NULL only for scenes whose start isn't found yet
 	taken_at: string | null;
 	occasion: string | null;
+	views: number;
 };
 
 const TAPE = `
@@ -50,7 +51,14 @@ export const allTapes = () => db.prepare(`${TAPE} ORDER BY first_year IS NULL, f
 export const tapeById = (id: number) => db.prepare(`${TAPE} WHERE t.id = ?`).get(id) as Tape | undefined;
 
 export const chaptersFor = (tapeId: number) =>
-	db.prepare('SELECT * FROM chapters WHERE tape_id = ? ORDER BY position').all(tapeId) as Chapter[];
+	db
+		.prepare('SELECT c.*, coalesce(v.views, 0) AS views FROM chapters c LEFT JOIN chapter_views v ON v.chapter_id = c.id WHERE c.tape_id = ? ORDER BY c.position')
+		.all(tapeId) as Chapter[];
+
+export function recordChapterView(chapterId: number): number {
+	db.prepare('INSERT INTO chapter_views (chapter_id, views) VALUES (?, 1) ON CONFLICT (chapter_id) DO UPDATE SET views = views + 1').run(chapterId);
+	return (db.prepare('SELECT views FROM chapter_views WHERE chapter_id = ?').get(chapterId) as { views: number } | undefined)?.views ?? 1;
+}
 
 export const digitizedCount = () =>
 	(db.prepare("SELECT count(*) AS n FROM tapes t JOIN media m ON m.id = t.media_id AND m.status = 'ready'").get() as { n: number }).n;
@@ -74,10 +82,11 @@ export function clipAt(tape: Tape, second: number) {
 
 // Scenes you can actually watch (their tape's recording is ready), with where each one ends.
 const WATCHABLE = `FROM (
-	SELECT c.*, t.name AS tape_name, t.media_id, m.processed_at AS version,
+	SELECT c.*, coalesce(v.views, 0) AS views, t.name AS tape_name, t.media_id, m.processed_at AS version,
 	       CASE WHEN c.start IS NOT NULL
 	            THEN coalesce(c.ends, lead(c.start) OVER (PARTITION BY c.tape_id ORDER BY c.start IS NULL, c.start), m.duration) END AS end_at
 	FROM chapters c JOIN tapes t ON t.id = c.tape_id JOIN media m ON m.id = t.media_id AND m.status = 'ready'
+	LEFT JOIN chapter_views v ON v.chapter_id = c.id
 ) c`;
 
 export type Scene = Chapter & { tape_name: string; media_id: number; version: number | null; end_at: number | null; thumb: string; href: string };

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { formatDuration, formatTakenAt } from '#lib/format.ts';
+	import { count, formatDuration, formatTakenAt } from '#lib/format.ts';
 	import Comments from '#lib/components/Comments.svelte';
 	import FavouriteButton from '#lib/components/FavouriteButton.svelte';
 	import People from '#lib/components/People.svelte';
@@ -38,6 +38,7 @@
 	<p class="mono mt-2 text-muted">
 		{formatDuration(clip.end - clip.start)}
 		{#if occasion}· <a href="/occasion/{occasion.slug}" class="hover:text-ink">{occasion.name}</a>{/if}
+		· {count(data.views, 'view')}
 	</p>
 	<div class="mt-5 flex justify-center md:justify-start">
 		{#key clip.id}<People people={data.people} chapter={clip.id} />{/key}
