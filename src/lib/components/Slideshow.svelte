@@ -12,11 +12,11 @@
 
 	type Slide =
 		| { key: string; kind: 'photo'; src: string; title: string; taken_at: string | null }
-		| { key: string; kind: 'video'; src: string; poster: string; title: string; taken_at: string | null }
+		| { key: string; kind: 'video'; baseSrc: string; poster: string; title: string; taken_at: string | null; start: number; end: number | null }
 		| {
 				key: string;
 				kind: 'scene';
-				src: string;
+				baseSrc: string;
 				poster: string;
 				title: string;
 				subtitle: string;
@@ -32,7 +32,7 @@
 				.map((s) => ({
 					key: `s-${s.id}`,
 					kind: 'scene' as const,
-					src: `/files/${s.media_id}/video.mp4?v=${s.version ?? 0}#t=${s.start}`,
+					baseSrc: `/files/${s.media_id}/video.mp4?v=${s.version ?? 0}`,
 					poster: s.thumb,
 					title: s.title,
 					subtitle: s.tape_name,
@@ -45,10 +45,12 @@
 					? {
 							key: `m-${m.id}`,
 							kind: 'video' as const,
-							src: `/files/${m.id}/video.mp4`,
+							baseSrc: `/files/${m.id}/video.mp4`,
 							poster: `/files/${m.id}/large.webp`,
 							title: m.title ?? formatTakenAt(m.taken_at),
-							taken_at: m.taken_at
+							taken_at: m.taken_at,
+							start: 0,
+							end: null
 						}
 					: {
 							key: `m-${m.id}`,
@@ -67,12 +69,18 @@
 	let muted = $state(false);
 	let shuffled = $state(false);
 	let isFullscreen = $state(false);
+	let buffering = $state(false);
 	let toast = $state('');
 	let order = $state<number[]>([]);
 	let index = $state(0);
 	let showHud = $state(true);
 	let stage = $state<HTMLElement>();
 	let video = $state<HTMLVideoElement>();
+
+	// Single persistent <video> state: prevents decoder/connection leaks and keeps mobile autoplay unlocked
+	let loadedBaseSrc = '';
+	let pendingSeek: number | null = null;
+	let seeking = false;
 
 	let photoTimer: ReturnType<typeof setTimeout> | undefined;
 	let hudTimer: ReturnType<typeof setTimeout> | undefined;
@@ -106,6 +114,57 @@
 		}
 	}
 
+	function playVideo() {
+		if (!video) return;
+		video.play().catch((err) => {
+			if (err?.name === 'NotAllowedError') playing = false;
+		});
+	}
+
+	function loadCurrentVideo(slide: Slide) {
+		if (!video) return;
+		if (slide.kind === 'photo') {
+			video.pause();
+			buffering = false;
+			seeking = false;
+			pendingSeek = null;
+			return;
+		}
+
+		// Same MP4 file (e.g. another memory on the same tape): instant seek, no network reload
+		if (loadedBaseSrc === slide.baseSrc && video.readyState >= 1) {
+			pendingSeek = null;
+			seeking = true;
+			buffering = true;
+			video.poster = slide.poster;
+			video.currentTime = slide.start;
+			if (playing) playVideo();
+			return;
+		}
+
+		// Different video file: switch src cleanly on the single <video> element
+		video.pause();
+		loadedBaseSrc = slide.baseSrc;
+		pendingSeek = slide.start;
+		seeking = slide.start > 0;
+		buffering = true;
+		video.poster = slide.poster;
+		video.src = slide.baseSrc;
+		video.load();
+		if (playing) playVideo();
+	}
+
+	function releaseVideo() {
+		if (!video) return;
+		video.pause();
+		video.removeAttribute('src');
+		video.load();
+		loadedBaseSrc = '';
+		pendingSeek = null;
+		seeking = false;
+		buffering = false;
+	}
+
 	async function start() {
 		if (!baseSlides.length) return;
 		buildOrder(shuffled);
@@ -118,6 +177,7 @@
 	}
 
 	function close() {
+		releaseVideo();
 		open = false;
 		toast = '';
 		clearTimeout(photoTimer);
@@ -140,7 +200,7 @@
 
 	function togglePlay() {
 		playing = !playing;
-		if (video) {
+		if (video && current && current.kind !== 'photo') {
 			if (playing) video.play().catch(() => {});
 			else video.pause();
 		}
@@ -175,6 +235,12 @@
 		pingHud();
 	}
 
+	// Load/seek the persistent <video> whenever the active slide changes
+	$effect(() => {
+		if (!open || !current || !video) return;
+		loadCurrentVideo(current);
+	});
+
 	// Auto-advance photos after 6 seconds
 	$effect(() => {
 		clearTimeout(photoTimer);
@@ -183,7 +249,7 @@
 		return () => clearTimeout(photoTimer);
 	});
 
-	// Track fullscreen state & clean up timers
+	// Track fullscreen state & clean up timers/video on unmount
 	$effect(() => {
 		const onfs = () => (isFullscreen = document.fullscreenElement === stage);
 		document.addEventListener('fullscreenchange', onfs);
@@ -192,17 +258,32 @@
 			clearTimeout(photoTimer);
 			clearTimeout(hudTimer);
 			clearTimeout(toastTimer);
+			releaseVideo();
 		};
 	});
 
 	function onloadedmetadata() {
-		if (!video || !current) return;
-		if (current.kind === 'scene') video.currentTime = current.start;
-		if (playing) video.play().catch(() => {});
+		if (!video || !current || current.kind === 'photo') return;
+		if (pendingSeek != null) {
+			const target = pendingSeek;
+			pendingSeek = null;
+			if (target > 0) {
+				seeking = true;
+				video.currentTime = target;
+			} else {
+				seeking = false;
+			}
+		}
+		if (playing) playVideo();
+	}
+
+	function onseeked() {
+		seeking = false;
+		if (playing && video?.paused) playVideo();
 	}
 
 	function ontimeupdate() {
-		if (!video || !current || current.kind !== 'scene' || current.end == null) return;
+		if (seeking || pendingSeek != null || !video || !current || current.kind !== 'scene' || current.end == null) return;
 		if (video.currentTime >= current.end - 0.2) next();
 	}
 
@@ -264,25 +345,34 @@
 			</p>
 		</div>
 
-		{#key current.key}
-			{#if current.kind === 'photo'}
+		{#if current.kind === 'photo'}
+			{#key current.key}
 				<img src={current.src} alt={current.title} class="max-h-[62dvh] w-full object-contain landscape:h-full landscape:max-h-none" />
-			{:else}
-				<!-- svelte-ignore a11y_media_has_caption -->
-				<video
-					bind:this={video}
-					bind:muted
-					{onloadedmetadata}
-					{ontimeupdate}
-					onended={next}
-					src={current.src}
-					poster={current.poster}
-					playsinline
-					autoplay={playing}
-					class="max-h-[62dvh] w-full object-contain landscape:h-full landscape:max-h-none"
-				></video>
-			{/if}
-		{/key}
+			{/key}
+		{/if}
+
+		<!-- Single persistent <video> element so skipping/shuffling never leaks decoders or connections -->
+		<!-- svelte-ignore a11y_media_has_caption -->
+		<video
+			bind:this={video}
+			bind:muted
+			{onloadedmetadata}
+			{onseeked}
+			{ontimeupdate}
+			onended={next}
+			onwaiting={() => (buffering = true)}
+			onplaying={() => (buffering = false)}
+			oncanplay={() => (buffering = false)}
+			playsinline
+			preload="auto"
+			class="max-h-[62dvh] w-full object-contain landscape:h-full landscape:max-h-none {current.kind === 'photo' ? 'hidden' : ''}"
+		></video>
+
+		{#if buffering && current.kind !== 'photo'}
+			<div class="pointer-events-none absolute inset-0 z-[2] grid place-items-center">
+				<span class="rounded-full bg-black/75 px-4 py-1.5 font-mono text-xs text-white ring-1 ring-white/15">Loading…</span>
+			</div>
+		{/if}
 
 		<!-- Toast feedback when toggling shuffle, mute, or fullscreen -->
 		{#if toast}
