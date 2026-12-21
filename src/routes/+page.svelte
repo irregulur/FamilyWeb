@@ -101,6 +101,13 @@
 				<a href="/tapes" class="btn-ghost">Start the tape shelf</a>
 			{:else}
 				<a href="/random" class="btn" data-sveltekit-preload-data="off">▶&nbsp; Play a memory</a>
+				<Slideshow
+					title="Christmas"
+					items={data.christmasMedia.items}
+					scenes={data.christmasMedia.scenes}
+					label="🎄 Christmas slideshow"
+					buttonClass="btn"
+				/>
 				<a href="/tapes" class="btn-ghost">The tape shelf</a>
 			{/if}
 		</div>

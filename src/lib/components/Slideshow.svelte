@@ -1,14 +1,17 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { formatTakenAt } from '#lib/format.ts';
+	import { formatTime } from '#lib/tapes.ts';
 	import type { MediaItem } from '#lib/server/media.ts';
 	import type { Scene } from '#lib/server/tapes.ts';
 
 	let {
 		title,
 		items = [],
-		scenes = []
-	}: { title: string; items?: MediaItem[]; scenes?: Scene[] } = $props();
+		scenes = [],
+		label = '▶ Slideshow',
+		buttonClass = 'btn-ghost h-10! px-4!'
+	}: { title: string; items?: MediaItem[]; scenes?: Scene[]; label?: string; buttonClass?: string } = $props();
 
 	type Slide =
 		| { key: string; kind: 'photo'; src: string; title: string; taken_at: string | null }
@@ -74,6 +77,8 @@
 	let order = $state<number[]>([]);
 	let index = $state(0);
 	let showHud = $state(true);
+	let currentTime = $state(0);
+	let videoDuration = $state(0);
 	let stage = $state<HTMLElement>();
 	let video = $state<HTMLVideoElement>();
 
@@ -88,6 +93,14 @@
 
 	const slides = $derived(order.length === baseSlides.length ? order.map((i) => baseSlides[i]) : baseSlides);
 	const current = $derived(slides[index]);
+	const sceneStart = $derived(current && current.kind !== 'photo' ? current.start : 0);
+	const sceneEnd = $derived(current && current.kind !== 'photo' ? (current.end ?? videoDuration) : 0);
+	const sceneDuration = $derived(Math.max(0, sceneEnd - sceneStart));
+	const sceneElapsed = $derived(
+		current && current.kind !== 'photo'
+			? Math.max(0, Math.min(currentTime, sceneEnd || currentTime) - sceneStart)
+			: 0
+	);
 
 	function showToast(msg: string) {
 		toast = msg;
@@ -264,6 +277,7 @@
 
 	function onloadedmetadata() {
 		if (!video || !current || current.kind === 'photo') return;
+		if (Number.isFinite(video.duration)) videoDuration = video.duration;
 		if (pendingSeek != null) {
 			const target = pendingSeek;
 			pendingSeek = null;
@@ -315,7 +329,7 @@
 <svelte:window {onkeydown} />
 
 {#if baseSlides.length}
-	<button type="button" class="btn-ghost h-10! px-4!" onclick={start}>▶ Slideshow</button>
+	<button type="button" class={buttonClass} onclick={start}>{label}</button>
 {/if}
 
 {#if open && current}
@@ -355,6 +369,7 @@
 		<!-- svelte-ignore a11y_media_has_caption -->
 		<video
 			bind:this={video}
+			bind:currentTime
 			bind:muted
 			{onloadedmetadata}
 			{onseeked}
@@ -379,16 +394,38 @@
 			<div
 				role="status"
 				aria-live="polite"
-				class="pointer-events-none absolute bottom-24 left-1/2 z-[4] -translate-x-1/2 rounded-full bg-black/80 px-4 py-2 text-sm font-medium text-white shadow-lg ring-1 ring-white/15 backdrop-blur-sm"
+				class="pointer-events-none absolute bottom-32 left-1/2 z-[4] -translate-x-1/2 rounded-full bg-black/80 px-4 py-2 text-sm font-medium text-white shadow-lg ring-1 ring-white/15 backdrop-blur-sm"
 			>
 				{toast}
 			</div>
 		{/if}
 
-		<!-- Bottom icon controls: Prev / Play / Next always dead-center -->
+		<!-- Bottom bar: scene timer/scrubber + centered icon controls -->
 		<div
-			class="absolute inset-x-0 bottom-0 z-[3] grid grid-cols-[1fr_auto_1fr] items-center gap-2 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pt-12 pb-5 transition-opacity duration-300 sm:px-6 {showHud ? 'opacity-100' : 'pointer-events-none opacity-0'}"
+			class="absolute inset-x-0 bottom-0 z-[3] bg-gradient-to-t from-black/90 via-black/55 to-transparent px-4 pt-12 pb-5 transition-opacity duration-300 sm:px-6 {showHud ? 'opacity-100' : 'pointer-events-none opacity-0'}"
 		>
+			{#if current.kind !== 'photo' && sceneDuration > 0}
+				<div class="mx-auto mb-3 flex max-w-xl items-center gap-3 font-mono text-xs text-white/90 tabular-nums">
+					<span class="w-11 text-right">{formatTime(sceneElapsed)}</span>
+					<input
+						type="range"
+						class="h-6 min-w-0 flex-1 cursor-pointer accent-osd"
+						min={sceneStart}
+						max={sceneEnd}
+						step="0.25"
+						value={Math.min(Math.max(currentTime, sceneStart), sceneEnd)}
+						oninput={(e) => {
+							if (!video) return;
+							video.currentTime = Number(e.currentTarget.value);
+							pingHud();
+						}}
+						aria-label="Position in this memory"
+					/>
+					<span class="w-11 text-white/75">{formatTime(sceneDuration)}</span>
+				</div>
+			{/if}
+
+			<div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
 			<!-- Left: Shuffle -->
 			<div class="flex items-center justify-start">
 				<button
@@ -479,6 +516,7 @@
 						</svg>
 					{/if}
 				</button>
+			</div>
 			</div>
 		</div>
 	</div>

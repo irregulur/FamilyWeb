@@ -1,6 +1,6 @@
-import { christmasCount, featured, occasionCounts, onThisDay, timelineYears, totals, undatedCount } from '#lib/server/media.ts';
+import { christmasCount, featured, mediaForOccasion, occasionCounts, onThisDay, timelineYears, totals, undatedCount } from '#lib/server/media.ts';
 import { getSettings } from '#lib/server/settings.ts';
-import { allTapes, digitizedCount } from '#lib/server/tapes.ts';
+import { allTapes, digitizedCount, scenesForOccasion } from '#lib/server/tapes.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = () => {
@@ -16,6 +16,10 @@ export const load: PageServerLoad = () => {
 		tapes: allTapes(),
 		digitized: digitizedCount(),
 		christmases: christmasCount(),
+		christmasMedia: {
+			items: mediaForOccasion('christmas'),
+			scenes: scenesForOccasion('christmas')
+		},
 		featured: featured(),
 		onThisDay: onThisDay(`${mm}-${dd}`),
 		todayLabel,
