@@ -238,7 +238,7 @@
 </section>
 </div>
 
-<!-- Print-only letter-sized keepsake gift cards (5.5" × 3.25", fits 3 per US Letter sheet & slips into any standard mail or greeting card envelope) -->
+<!-- Print-only letter-sized keepsake gift cards (6.0" × 3.25", sized for 6.5" × 3.75" envelopes, 3 per US Letter sheet) -->
 <section class="print-only">
 	<div class="print-sheet">
 		{#each cardsToPrint as inv (inv.code)}
@@ -285,14 +285,14 @@
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			gap: 0.25in;
+			gap: 0.2in;
 		}
 		.gift-card {
-			width: 5.5in;
-			height: 3.2in;
+			width: 6in;
+			height: 3.25in;
 			break-inside: avoid;
 			display: grid;
-			grid-template-columns: 2.25in 1fr;
+			grid-template-columns: 2.35in 1fr;
 			border: 1.5px dashed #b9ad9b;
 			border-radius: 8px;
 			background: #fffdf8;
@@ -351,8 +351,8 @@
 			margin-bottom: 6px;
 		}
 		.gift-qr {
-			width: 1.25in;
-			height: 1.25in;
+			width: 1.3in;
+			height: 1.3in;
 			background: #fff;
 			padding: 4px;
 			border: 1px solid #e2dacd;
