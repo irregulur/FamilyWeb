@@ -241,14 +241,32 @@
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		bind:this={stage}
-		class="fixed inset-0 z-50 flex items-center justify-center bg-black text-white select-none"
+		class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black text-white select-none"
 		onpointermove={pingHud}
 		{ontouchstart}
 		{ontouchend}
 	>
+		<!-- Close button pinned independently in top-right so it never shifts the centered title -->
+		<button
+			type="button"
+			onclick={close}
+			aria-label="Close slideshow"
+			class="absolute top-4 right-4 z-[4] grid h-11 w-11 place-items-center rounded-full bg-white/15 text-lg transition-opacity duration-300 hover:bg-white/25 {showHud ? 'opacity-100' : 'pointer-events-none opacity-0'}"
+		>✕</button>
+
+		<!-- Title & date: right above the video in portrait, dead-center top overlay in landscape -->
+		<div
+			class="w-full px-6 pb-3 text-center transition-opacity duration-300 landscape:pointer-events-none landscape:absolute landscape:inset-x-0 landscape:top-0 landscape:z-[3] landscape:bg-gradient-to-b landscape:from-black/85 landscape:via-black/45 landscape:to-transparent landscape:px-16 landscape:pt-4 landscape:pb-12 {showHud ? 'opacity-100' : 'pointer-events-none opacity-0'}"
+		>
+			<p class="mx-auto max-w-2xl font-serif text-xl leading-snug italic sm:text-2xl">{current.title}</p>
+			<p class="mt-1 font-serif text-base text-white/85 sm:text-lg">
+				{current.taken_at ? formatTakenAt(current.taken_at) : title}
+			</p>
+		</div>
+
 		{#key current.key}
 			{#if current.kind === 'photo'}
-				<img src={current.src} alt={current.title} class="h-full w-full object-contain" />
+				<img src={current.src} alt={current.title} class="max-h-[62dvh] w-full object-contain landscape:h-full landscape:max-h-none" />
 			{:else}
 				<!-- svelte-ignore a11y_media_has_caption -->
 				<video
@@ -261,28 +279,10 @@
 					poster={current.poster}
 					playsinline
 					autoplay={playing}
-					class="h-full w-full object-contain"
+					class="max-h-[62dvh] w-full object-contain landscape:h-full landscape:max-h-none"
 				></video>
 			{/if}
 		{/key}
-
-		<!-- Top bar: wrapped title + larger readable date/year, no counter -->
-		<div
-			class="absolute inset-x-0 top-0 z-[3] flex items-start justify-between gap-4 bg-gradient-to-b from-black/85 via-black/45 to-transparent px-5 pt-4 pb-12 transition-opacity duration-300 {showHud ? 'opacity-100' : 'pointer-events-none opacity-0'}"
-		>
-			<div class="min-w-0 flex-1">
-				<p class="font-serif text-xl leading-snug italic sm:text-2xl">{current.title}</p>
-				<p class="mt-1 font-serif text-base text-white/85 sm:text-lg">
-					{current.taken_at ? formatTakenAt(current.taken_at) : title}
-				</p>
-			</div>
-			<button
-				type="button"
-				onclick={close}
-				aria-label="Close slideshow"
-				class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/15 text-lg hover:bg-white/25"
-			>✕</button>
-		</div>
 
 		<!-- Toast feedback when toggling shuffle, mute, or fullscreen -->
 		{#if toast}
