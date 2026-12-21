@@ -66,6 +66,8 @@
 	let playing = $state(true);
 	let muted = $state(false);
 	let shuffled = $state(false);
+	let isFullscreen = $state(false);
+	let toast = $state('');
 	let order = $state<number[]>([]);
 	let index = $state(0);
 	let showHud = $state(true);
@@ -74,9 +76,16 @@
 
 	let photoTimer: ReturnType<typeof setTimeout> | undefined;
 	let hudTimer: ReturnType<typeof setTimeout> | undefined;
+	let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
 	const slides = $derived(order.length === baseSlides.length ? order.map((i) => baseSlides[i]) : baseSlides);
 	const current = $derived(slides[index]);
+
+	function showToast(msg: string) {
+		toast = msg;
+		clearTimeout(toastTimer);
+		toastTimer = setTimeout(() => (toast = ''), 1800);
+	}
 
 	function buildOrder(shuffle: boolean) {
 		const arr = baseSlides.map((_, i) => i);
@@ -110,8 +119,10 @@
 
 	function close() {
 		open = false;
+		toast = '';
 		clearTimeout(photoTimer);
 		clearTimeout(hudTimer);
+		clearTimeout(toastTimer);
 		if (document.fullscreenElement === stage) document.exitFullscreen().catch(() => {});
 	}
 
@@ -140,12 +151,27 @@
 		shuffled = !shuffled;
 		buildOrder(shuffled);
 		index = 0;
+		showToast(shuffled ? 'Shuffle on' : 'Shuffle off');
+		pingHud();
+	}
+
+	function toggleMute() {
+		muted = !muted;
+		showToast(muted ? 'Muted' : 'Unmuted');
 		pingHud();
 	}
 
 	function toggleFullscreen() {
-		if (document.fullscreenElement === stage) document.exitFullscreen().catch(() => {});
-		else stage?.requestFullscreen?.().catch(() => {});
+		if (document.fullscreenElement === stage) {
+			document.exitFullscreen().catch(() => {});
+			showToast('Exited fullscreen');
+		} else if (stage?.requestFullscreen) {
+			stage.requestFullscreen().catch(() => {});
+			showToast('Fullscreen');
+		} else if (video) {
+			(video as HTMLVideoElement & { webkitEnterFullscreen?: () => void }).webkitEnterFullscreen?.();
+			showToast('Fullscreen');
+		}
 		pingHud();
 	}
 
@@ -157,10 +183,16 @@
 		return () => clearTimeout(photoTimer);
 	});
 
-	// Clean up timers on unmount
-	$effect(() => () => {
-		clearTimeout(photoTimer);
-		clearTimeout(hudTimer);
+	// Track fullscreen state & clean up timers
+	$effect(() => {
+		const onfs = () => (isFullscreen = document.fullscreenElement === stage);
+		document.addEventListener('fullscreenchange', onfs);
+		return () => {
+			document.removeEventListener('fullscreenchange', onfs);
+			clearTimeout(photoTimer);
+			clearTimeout(hudTimer);
+			clearTimeout(toastTimer);
+		};
 	});
 
 	function onloadedmetadata() {
@@ -234,13 +266,15 @@
 			{/if}
 		{/key}
 
-		<!-- Top bar -->
+		<!-- Top bar: wrapped title + larger readable date/year, no counter -->
 		<div
-			class="absolute inset-x-0 top-0 z-[3] flex items-center justify-between gap-4 bg-gradient-to-b from-black/80 to-transparent px-5 pt-4 pb-10 transition-opacity duration-300 {showHud ? 'opacity-100' : 'pointer-events-none opacity-0'}"
+			class="absolute inset-x-0 top-0 z-[3] flex items-start justify-between gap-4 bg-gradient-to-b from-black/85 via-black/45 to-transparent px-5 pt-4 pb-12 transition-opacity duration-300 {showHud ? 'opacity-100' : 'pointer-events-none opacity-0'}"
 		>
-			<div class="min-w-0">
-				<p class="font-mono text-xs tracking-wider text-white/70 uppercase">{title} · {index + 1} / {slides.length}</p>
-				<p class="truncate font-serif text-xl italic sm:text-2xl">{current.title}</p>
+			<div class="min-w-0 flex-1">
+				<p class="font-serif text-xl leading-snug italic sm:text-2xl">{current.title}</p>
+				<p class="mt-1 font-serif text-base text-white/85 sm:text-lg">
+					{current.taken_at ? formatTakenAt(current.taken_at) : title}
+				</p>
 			</div>
 			<button
 				type="button"
@@ -250,26 +284,112 @@
 			>✕</button>
 		</div>
 
-		<!-- Bottom controls -->
+		<!-- Toast feedback when toggling shuffle, mute, or fullscreen -->
+		{#if toast}
+			<div
+				role="status"
+				aria-live="polite"
+				class="pointer-events-none absolute bottom-24 left-1/2 z-[4] -translate-x-1/2 rounded-full bg-black/80 px-4 py-2 text-sm font-medium text-white shadow-lg ring-1 ring-white/15 backdrop-blur-sm"
+			>
+				{toast}
+			</div>
+		{/if}
+
+		<!-- Bottom icon controls: Prev / Play / Next always dead-center -->
 		<div
-			class="absolute inset-x-0 bottom-0 z-[3] flex flex-wrap items-center justify-center gap-2 bg-gradient-to-t from-black/85 to-transparent px-4 pt-10 pb-5 transition-opacity duration-300 {showHud ? 'opacity-100' : 'pointer-events-none opacity-0'}"
+			class="absolute inset-x-0 bottom-0 z-[3] grid grid-cols-[1fr_auto_1fr] items-center gap-2 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pt-12 pb-5 transition-opacity duration-300 sm:px-6 {showHud ? 'opacity-100' : 'pointer-events-none opacity-0'}"
 		>
-			<button type="button" onclick={prev} class="h-11 rounded-full bg-white/15 px-4 text-sm font-medium hover:bg-white/25" aria-label="Previous">← Prev</button>
-			<button type="button" onclick={togglePlay} class="h-11 rounded-full bg-white px-5 text-sm font-semibold text-black hover:brightness-95">
-				{playing ? '❚❚ Pause' : '▶ Play'}
-			</button>
-			<button type="button" onclick={next} class="h-11 rounded-full bg-white/15 px-4 text-sm font-medium hover:bg-white/25" aria-label="Next">Next →</button>
-			<button
-				type="button"
-				onclick={toggleShuffle}
-				class="h-11 rounded-full px-4 text-sm font-medium {shuffled ? 'bg-osd text-black' : 'bg-white/15 hover:bg-white/25'}"
-			>Shuffle</button>
-			<button type="button" onclick={() => (muted = !muted)} class="h-11 rounded-full bg-white/15 px-4 text-sm font-medium hover:bg-white/25">
-				{muted ? 'Unmute' : 'Mute'}
-			</button>
-			<button type="button" onclick={toggleFullscreen} class="hidden h-11 rounded-full bg-white/15 px-4 text-sm font-medium hover:bg-white/25 sm:inline-flex sm:items-center">
-				Fullscreen
-			</button>
+			<!-- Left: Shuffle -->
+			<div class="flex items-center justify-start">
+				<button
+					type="button"
+					onclick={toggleShuffle}
+					aria-label={shuffled ? 'Turn shuffle off' : 'Turn shuffle on'}
+					aria-pressed={shuffled}
+					class="grid h-11 w-11 place-items-center rounded-full transition {shuffled ? 'bg-osd text-black' : 'bg-white/15 text-white hover:bg-white/25'}"
+				>
+					<svg viewBox="0 0 24 24" class="h-5 w-5 fill-current" aria-hidden="true">
+						<path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z" />
+					</svg>
+				</button>
+			</div>
+
+			<!-- Center: Prev / Play-Pause / Next -->
+			<div class="flex items-center justify-center gap-2.5 sm:gap-3">
+				<button
+					type="button"
+					onclick={prev}
+					aria-label="Previous memory"
+					class="grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+				>
+					<svg viewBox="0 0 24 24" class="h-6 w-6 fill-current" aria-hidden="true">
+						<path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
+					</svg>
+				</button>
+				<button
+					type="button"
+					onclick={togglePlay}
+					aria-label={playing ? 'Pause' : 'Play'}
+					class="grid h-12 w-12 place-items-center rounded-full bg-white text-black shadow-md transition hover:brightness-95"
+				>
+					{#if playing}
+						<svg viewBox="0 0 24 24" class="h-6 w-6 fill-current" aria-hidden="true">
+							<path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+						</svg>
+					{:else}
+						<svg viewBox="0 0 24 24" class="ml-0.5 h-6 w-6 fill-current" aria-hidden="true">
+							<path d="M8 5v14l11-7z" />
+						</svg>
+					{/if}
+				</button>
+				<button
+					type="button"
+					onclick={next}
+					aria-label="Next memory"
+					class="grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+				>
+					<svg viewBox="0 0 24 24" class="h-6 w-6 fill-current" aria-hidden="true">
+						<path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+					</svg>
+				</button>
+			</div>
+
+			<!-- Right: Mute & Fullscreen -->
+			<div class="flex items-center justify-end gap-2">
+				<button
+					type="button"
+					onclick={toggleMute}
+					aria-label={muted ? 'Unmute' : 'Mute'}
+					aria-pressed={muted}
+					class="grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+				>
+					{#if muted}
+						<svg viewBox="0 0 24 24" class="h-5 w-5 fill-current" aria-hidden="true">
+							<path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a9 9 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z" />
+						</svg>
+					{:else}
+						<svg viewBox="0 0 24 24" class="h-5 w-5 fill-current" aria-hidden="true">
+							<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
+						</svg>
+					{/if}
+				</button>
+				<button
+					type="button"
+					onclick={toggleFullscreen}
+					aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+					class="grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+				>
+					{#if isFullscreen}
+						<svg viewBox="0 0 24 24" class="h-5 w-5 fill-current" aria-hidden="true">
+							<path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z" />
+						</svg>
+					{:else}
+						<svg viewBox="0 0 24 24" class="h-5 w-5 fill-current" aria-hidden="true">
+							<path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />
+						</svg>
+					{/if}
+				</button>
+			</div>
 		</div>
 	</div>
 {/if}
