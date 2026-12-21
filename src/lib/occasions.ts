@@ -9,6 +9,8 @@ export const OCCASIONS = [
 	{ slug: 'holiday-trip', name: 'Trips & Holidays', color: '#2f5d62' },
 	{ slug: 'halloween', name: 'Halloween', color: '#a8562b' },
 	{ slug: 'sports', name: 'Sports', color: '#2b5b44' },
+	{ slug: 'school', name: 'School Events', color: '#6b5344' },
+	{ slug: 'scouts', name: 'Boy Scouts & Girl Scouts', color: '#476246' },
 	{ slug: 'weather', name: 'Weather Reports', color: '#3b647a' },
 	{ slug: 'everyday', name: 'Everyday Life', color: '#4f5b6b' }
 ] as const;
