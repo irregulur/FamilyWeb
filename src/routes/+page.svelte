@@ -308,7 +308,7 @@
 	<div class="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4">
 		{#each shownOccasions as o (o.slug)}
 			{@const info = data.occasions[o.slug]}
-			<a href="/occasion/{o.slug}" class="group relative flex h-32 flex-col justify-end overflow-hidden rounded-lg px-4 py-4 text-white md:h-40 md:px-5">
+			<a href="/occasion/{o.slug}" class="group relative flex h-32 flex-col justify-end overflow-hidden rounded-lg px-4 py-4 text-white max-md:last:odd:col-span-2 md:h-40 md:px-5">
 				{#if info.coverSrc}
 					<img src={info.coverSrc} alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover saturate-[0.8] sepia-[0.2] transition duration-700 group-hover:scale-105" />
 				{/if}

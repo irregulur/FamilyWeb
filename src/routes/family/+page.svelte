@@ -254,7 +254,7 @@
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 						{@html qrs[inv.code] ?? ''}
 					</div>
-					<p class="gift-how">Scan with your phone’s camera to join — keep this card to come back anytime.</p>
+					<p class="gift-how">Scan with your phone’s camera to join. Keep this card to come back anytime.</p>
 					<p class="gift-url">{inv.link.replace(/^https?:\/\//, '')}</p>
 				</div>
 
