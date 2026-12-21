@@ -240,7 +240,7 @@
 					class="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface text-center shadow-soft transition hover:-translate-y-0.5 hover:border-gold/60 max-sm:last:odd:col-span-2"
 				>
 					<div class="tile aspect-[4/3] rounded-none!">
-						{#if xmas.cover}<img src="/files/{xmas.cover}/thumb.webp" alt="" loading="lazy" />{/if}
+						{#if xmas.coverSrc}<img src={xmas.coverSrc} alt="" loading="lazy" />{/if}
 					</div>
 					<div class="p-3.5 md:p-4">
 						<h3 class="font-serif text-xl leading-tight group-hover:text-gold md:text-2xl">Christmases</h3>
@@ -309,8 +309,8 @@
 		{#each shownOccasions as o (o.slug)}
 			{@const info = data.occasions[o.slug]}
 			<a href="/occasion/{o.slug}" class="group relative flex h-32 flex-col justify-end overflow-hidden rounded-lg px-4 py-4 text-white md:h-40 md:px-5">
-				{#if info.cover}
-					<img src="/files/{info.cover}/thumb.webp" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover saturate-[0.8] sepia-[0.2] transition duration-700 group-hover:scale-105" />
+				{#if info.coverSrc}
+					<img src={info.coverSrc} alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover saturate-[0.8] sepia-[0.2] transition duration-700 group-hover:scale-105" />
 				{/if}
 				<div class="absolute inset-0" style:background="linear-gradient(transparent 20%, color-mix(in srgb, {o.color} 85%, black))"></div>
 				<p class="relative font-serif text-2xl leading-none md:text-[26px]">{o.name}</p>

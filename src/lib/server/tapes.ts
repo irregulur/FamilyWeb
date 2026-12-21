@@ -115,6 +115,20 @@ export function sceneYears() {
 	return years;
 }
 
+/** Per occasion: how many memories are on tape, plus one thumbnail to use as a cover. */
+export function sceneOccasions() {
+	const rows = db
+		.prepare(`SELECT occasion, tape_id, start, media_id, version ${WATCHABLE} WHERE occasion IS NOT NULL ORDER BY random()`)
+		.all() as { occasion: string; tape_id: number; start: number | null; media_id: number; version: number | null }[];
+	const map = new Map<string, { count: number; coverSrc: string }>();
+	for (const r of rows) {
+		const cur = map.get(r.occasion);
+		if (cur) cur.count++;
+		else map.set(r.occasion, { count: 1, coverSrc: sceneThumb(r) });
+	}
+	return map;
+}
+
 /** Videos that could be a tape's recording: not already used by another tape. */
 export function recordingChoices(tapeId: number) {
 	return db

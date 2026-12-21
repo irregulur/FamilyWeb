@@ -1,5 +1,5 @@
 import { db } from './db.ts';
-import { scenesWhere, sceneYears } from './tapes.ts';
+import { sceneOccasions, scenesWhere, sceneYears } from './tapes.ts';
 
 export type MediaItem = {
 	id: number;
@@ -61,7 +61,22 @@ export function occasionCounts() {
 		)
 		.all() as { occasion: string; count: number }[];
 	const covers = randomCovers('occasion', 1);
-	return new Map(rows.map((r) => [r.occasion, { count: r.count, cover: covers.get(r.occasion)?.[0]?.id }]));
+	const onTape = sceneOccasions();
+	const map = new Map<string, { count: number; coverSrc: string | null }>();
+	for (const r of rows) {
+		const id = covers.get(r.occasion)?.[0]?.id;
+		map.set(r.occasion, { count: r.count, coverSrc: id ? `/files/${id}/thumb.webp` : null });
+	}
+	for (const [slug, t] of onTape) {
+		const cur = map.get(slug);
+		if (cur) {
+			cur.count += t.count;
+			cur.coverSrc ??= t.coverSrc;
+		} else {
+			map.set(slug, { count: t.count, coverSrc: t.coverSrc });
+		}
+	}
+	return map;
 }
 
 export function totals() {
